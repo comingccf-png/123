@@ -3,3 +3,5 @@ designs/
 test-*
 package-lock.json
 .claude/
+
+firebase-config.json

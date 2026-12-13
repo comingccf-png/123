@@ -60,7 +60,30 @@ document.addEventListener('change', (e) => { if (e.target && e.target.id && PREF
 
 const SPEECH = { ru: 'russian', en: 'english', es: 'spanish', pt: 'portuguese', de: 'german', fr: 'french' };
 $('lang').value = SPEECH[uiLang()] || 'auto';
-$('uiLang').onchange = () => { applyI18n($('uiLang').value); $('lang').value = SPEECH[uiLang()]; refreshModeTexts(); renderProfile(); if (typeof subPreview === 'function') subPreview(); };
+$('uiLang').onchange = () => { applyI18n($('uiLang').value); $('lang').value = SPEECH[uiLang()]; refreshModeTexts(); renderProfile();
+
+// Optional Google Sign-In. The import is dynamic so the page cost is zero
+// when the user hasn't dropped a firebase-config.json into the site.
+import('./firebase-auth.js').then(async (fb) => {
+  await fb.onUser((user) => {
+    const chip = document.getElementById('userChip');
+    const btn  = document.getElementById('signIn');
+    if (user) {
+      btn.hidden = true; chip.hidden = false;
+      document.getElementById('userPic').src = user.photoURL || '';
+      document.getElementById('userName').textContent = user.displayName || user.email || '';
+      renderProfile();
+    } else {
+      btn.hidden = !fb.isReady(); chip.hidden = true;
+    }
+  });
+  const btn = document.getElementById('signIn');
+  if (btn) btn.onclick = async () => { try { await fb.signIn(); } catch (e) { alert('Войти не удалось: ' + e.message); } };
+  const out = document.getElementById('signOut');
+  if (out) out.onclick = () => fb.signOutUser();
+  window.__fb = fb;
+});
+ if (typeof subPreview === 'function') subPreview(); };
 const speechLang = () => ($('lang').value === 'auto' ? null : $('lang').value);
 
 const fmt = (t) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;

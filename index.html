@@ -19,7 +19,7 @@
   <div class="nav-r">
     <a class="nav-link" href="#how" data-i18n="nav.how">Как работает</a>
     <button id="openProfile" class="pill-btn"><span data-i18n="nav.profile">Мои нарезки</span> <i id="usage" class="usage"></i></button>
-    <button id="signIn" class="pill-btn" hidden data-i18n="nav.signin">Войти</button>
+    <button id="signIn" class="pill-btn" data-i18n="nav.signin">Войти</button><span id="userChip" class="pill-btn" hidden style="display:inline-flex;align-items:center;gap:8px"><img id="userPic" alt="" style="width:22px;height:22px;border-radius:50%"><span id="userName"></span><button id="signOut" title="Выйти" style="background:none;border:none;color:inherit;cursor:pointer;padding:0 0 0 4px">×</button></span>
     <button id="themeBtn" class="pill-btn theme-btn" aria-label="Theme"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
     <select id="uiLang" class="pill-sel" aria-label="Language">
       <option value="ru">RU</option><option value="en">EN</option><option value="es">ES</option>

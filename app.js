@@ -164,7 +164,7 @@ let phase = null, buildSlice = [0, 1];
 let est = 60, real = 0, shown = 0, t0 = 0, last = 0, timer = null, finishing = false;
 function resetProgress() {
   real = 0; shown = 0; finishing = false; t0 = last = performance.now();
-  est = Math.max(20, (video.duration || 60) * ($('speed').value === 'fast' && $('quality').value === '720' ? 1.5 : 1.8)); // first guess of the total time, seconds (measured on a 7-min podcast)
+  { const sp = $('speed').value, q720 = $('quality').value === '720'; const mult = sp === 'fastest' ? 0.9 : sp === 'fast' ? (q720 ? 1.4 : 1.7) : sp === 'accurate' ? (q720 ? 2.4 : 2.8) : 4.0; est = Math.max(20, (video.duration || 60) * mult); } // first guess of the total time, seconds (measured on a 7-min podcast)
   $('pct').textContent = '0';
   $('pstep').innerHTML = `${T(mode === 'shorts' ? 'p.shorts' : 'p.video').replace(/…$/, '')}<span class="dots"><i></i><i></i><i></i></span>`;
   clearInterval(timer); timer = setInterval(stepNumber, 100);

@@ -6,7 +6,12 @@ env.backends.onnx.wasm.wasmPaths = new URL('./vendor/ort/', self.location.href).
 env.backends.onnx.wasm.numThreads = 1;
 const pipes = {}; // one loaded pipeline per model + device
 
-const MODELS = { fast: 'onnx-community/whisper-tiny_timestamped', accurate: 'onnx-community/whisper-base_timestamped' };
+const MODELS = {
+  fastest: 'onnx-community/whisper-tiny_timestamped',
+  fast:    'onnx-community/whisper-base_timestamped',
+  accurate:'onnx-community/whisper-small_timestamped',
+  max:     'onnx-community/whisper-large-v3-turbo_timestamped',
+};
 
 // Video card first (WebGPU, much faster), the processor (wasm) if there is no usable card.
 async function hasGPU() {

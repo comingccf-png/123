@@ -23,7 +23,7 @@ let inName = null, allWords = null; // input written to ffmpeg once; full-video 
 
 
 // Remember the user's choices between visits so they don't re-pick everything each time.
-const PREFS_KEYS = ['speed', 'quality', 'subStyle', 'subFont', 'frameMode', 'len', 'lenMin', 'lenMax', 'count', 'lang', 'strength', 'hook', 'subs'];
+const PREFS_KEYS = ['speed', 'quality', 'subStyle', 'subFont', 'frameMode', 'len', 'lenMin', 'lenMax', 'count', 'lang', 'strength', 'hook', 'subs', 'emailTo'];
 function loadPrefs() {
   try {
     const p = JSON.parse(localStorage.getItem('SOK_PREFS') || '{}');
@@ -82,7 +82,26 @@ function flashTitle(text) {
   const stop = () => { clearInterval(titleTimer); document.title = orig; document.removeEventListener('visibilitychange', stop); };
   document.addEventListener('visibilitychange', () => { if (!document.hidden) stop(); });
 }
+
+// Fire-and-forget email notification via the user's Cloudflare Worker.
+async function sendEmailDone(count) {
+  const url = localStorage.getItem('SOK_EMAIL_URL');
+  const to = (document.getElementById('emailTo')?.value || '').trim();
+  if (!url || !to) return;
+  try {
+    await fetch(url, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: to,
+        subject: 'SOK: нарезка готова',
+        message: `Готово ${count} ${count === 1 ? 'нарезка' : 'нарезок'}. Откройте сайт, чтобы скачать.`,
+      }),
+    });
+  } catch {}
+}
+
 function notifyDone(count) {
+  sendEmailDone(count);
   const text = count > 1 ? `SOK · ${count} ${T('short').toLowerCase()}, ${T('n.done')}` : `SOK · ${T('n.ready')}`;
   if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
     try { new Notification(text, { body: T('n.body'), icon: './icon.svg', tag: 'sok-done' }); } catch {}

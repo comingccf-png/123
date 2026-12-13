@@ -8,3 +8,4 @@
 - DejaVu fonts (`vendor/fonts`, free license, see vendor/fonts/LICENSE): https://dejavu-fonts.github.io
 - Unbounded and Manrope fonts (`vendor/fonts/web`, SIL OFL 1.1, see vendor/fonts/web/OFL.txt) via Fontsource
 - Montserrat Black subtitle font (`vendor/fonts/Montserrat-Black.ttf`, SIL OFL 1.1, see vendor/fonts/Montserrat-OFL.txt): https://github.com/JulietaUla/Montserrat
+mediabunny — MPL-2.0, Vanilagy — https://github.com/Vanilagy/mediabunny

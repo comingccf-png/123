@@ -1,6 +1,6 @@
 // Offline-friendly cache. Heavy vendor files (ffmpeg, speech runtime, fonts) are cache-first;
 // the page's own HTML/JS/CSS are network-first so updates show up at once.
-const CACHE = 'sok-v3';
+const CACHE = 'sok-v4';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(
   caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));

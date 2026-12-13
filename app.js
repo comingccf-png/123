@@ -4,6 +4,7 @@ import { transcribe, toAss } from './subs.js';
 import { planShorts, planEdit } from './auto.js';
 import { T, applyI18n, uiLang } from './i18n.js';
 import { saveCut, listCuts, cutURL, deleteCut, usedBytes, LIMIT } from './storage.js';
+import { gpuAvailable, gpuRender } from './gpu-render.js';
 
 let fontReady = false;
 async function ensureFont(ff) {
@@ -285,7 +286,32 @@ function cropFilter(vert = vertical()) {
 
 // One ffmpeg pass per short: every kept piece is opened as its own (seeked) input, the pieces are joined
 // with the concat filter, then framing and subtitles are applied once and encoded once.
+let gpuChecked = null;
+async function gpuOk(w, h) { const k = `${w}x${h}`; if (!gpuChecked) gpuChecked = {}; if (k in gpuChecked) return gpuChecked[k]; gpuChecked[k] = await gpuAvailable(w, h).catch(() => false); return gpuChecked[k]; }
+
 async function renderShort(ff, input, plan, onFrac = () => {}, vert = vertical()) {
+  const { w, h } = outSize(vert);
+  // Try the hardware path first: WebCodecs + Mediabunny.
+  if (await gpuOk(w, h)) {
+    try {
+      const data = await gpuRender({
+        file, plan, vert, outW: w, outH: h,
+        subs: $('subs').checked, style: $('subStyle').value, font: $('subFont').value,
+        hook: vert && $('hook').checked, frameMode: $('frameMode').value, pan: pan.value / 100,
+        onFrac,
+      });
+      if (!data || !data.length) throw new Error('empty result');
+      usedDevice = 'webgpu';
+      return data;
+    } catch (e) {
+      console.warn('gpu render failed, falling back to ffmpeg:', e);
+      gpuChecked[`${w}x${h}`] = false;
+    }
+  }
+  return renderShortFF(ff, input, plan, onFrac, vert);
+}
+
+async function renderShortFF(ff, input, plan, onFrac = () => {}, vert = vertical()) {
   const args = [];
   plan.runs.forEach((r) => args.push('-ss', r.s.toFixed(3), '-t', (r.e - r.s).toFixed(3), '-i', input));
   const n = plan.runs.length;

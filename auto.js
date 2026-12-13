@@ -119,23 +119,46 @@ export function planShorts(words, samples, rate, duration, opts = {}) {
     cands.push({ group, start: group[0].ws[0].start, end: srcEnd, score, len });
   }
 
-  // Fallback: if nothing survived, take plain contiguous windows of the top-scoring phrases.
+  // Fallback: if nothing survived (sparse speech, lots of music), take plain contiguous windows
+  // around the top-scoring phrases with a wider gap and a smaller minimum.
   if (cands.length === 0) {
-    const topStarts = [...scored].map((p, i) => ({ i, score: p.score })).sort((a, b) => b.score - a.score).slice(0, 10).map((x) => x.i).sort((a, b) => a - b);
+    const topStarts = [...scored].map((p, i) => ({ i, score: p.score })).sort((a, b) => b.score - a.score).slice(0, 12).map((x) => x.i);
+    const minAccept = Math.min(minLen, 10); // for quiet material we accept down to 10 s
     for (const i of topStarts) {
       const group = [scored[i]];
       let srcEnd = scored[i].ws[scored[i].ws.length - 1].end;
       let len = spanLen(scored[i].ws);
-      for (let j = i + 1; j < scored.length && len < minLen * 1.2; j++) {
+      for (let j = i + 1; j < scored.length && len < maxLen * 0.9; j++) {
         const gap = scored[j].ws[0].start - srcEnd;
-        if (gap > 8) break;
+        if (gap > 15) break;
+        const addLen = (scored[j].ws[scored[j].ws.length - 1].end) - srcEnd;
+        if (len + addLen > maxLen) break;
         srcEnd = scored[j].ws[scored[j].ws.length - 1].end;
         len = srcEnd - group[0].ws[0].start;
         group.push(scored[j]);
       }
-      if (len >= Math.min(minLen, duration * 0.3)) {
-        cands.push({ group, start: group[0].ws[0].start, end: srcEnd, score: group.reduce((n,p)=>n+p.score,0), len });
+      // Also grow backward a bit for context.
+      let k = i - 1;
+      while (k >= 0 && len < maxLen * 0.9) {
+        const gap = group[0].ws[0].start - scored[k].ws[scored[k].ws.length - 1].end;
+        if (gap > 15) break;
+        const addLen = group[0].ws[0].start - scored[k].ws[0].start;
+        if (len + addLen > maxLen) break;
+        group.unshift(scored[k]);
+        len = srcEnd - group[0].ws[0].start;
+        k--;
       }
+      if (len >= minAccept) {
+        cands.push({ group, start: group[0].ws[0].start, end: srcEnd, score: group.reduce((n, p) => n + p.score, 0), len });
+      }
+    }
+  }
+  // Last-resort fallback: no gap filter at all — just take the top-score phrases as 1-2 phrase clips.
+  if (cands.length === 0) {
+    const sortedPh = [...scored].sort((a, b) => b.score - a.score).slice(0, maxShorts * 2);
+    for (const p of sortedPh) {
+      const len = spanLen(p.ws);
+      if (len >= 3) cands.push({ group: [p], start: p.ws[0].start, end: p.ws[p.ws.length - 1].end, score: p.score, len });
     }
   }
 
@@ -151,7 +174,7 @@ export function planShorts(words, samples, rate, duration, opts = {}) {
   const shorts = picked.map((c) => {
     const grp = c.group.map((p) => ({ ...p, runs: runs(p.ws) }));
     return assemble(grp, words);
-  }).filter((s) => s.length >= Math.min(minLen, duration * 0.3));
+  }).filter((s) => s.length >= Math.min(5, minLen));  // never drop shorts below 5 s — the fallback already sized them
 
   // Return in source order so the viewer sees a coherent lineup.
   return { shorts: shorts.sort((a, b) => a.runs[0].s - b.runs[0].s), phrases: [] };

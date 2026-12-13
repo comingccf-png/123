@@ -294,7 +294,7 @@ const BRAND = {
     'who.3t': 'Enseignants', 'who.3s': 'Un cours sans pauses ni « euh » se regarde jusqu’au bout',
     'who.4t': 'Entreprises', 'who.4s': 'Webinaires et interviews deviennent des clips courts pour les réseaux',
     'faq.q5': 'Peut-on l’installer comme une appli ?', 'faq.a5': 'Oui. Dans Chrome ou Edge, clique sur l’icône d’installation dans la barre d’adresse. Ensuite SOK s’ouvre plus vite',
-    'opt.email':'M'envoyer un e-mail quand c'est prêt','opt.hook': 'Titre au début', 'res.copy': 'Texte du post', 'res.copied': 'Copié',
+    'opt.email':'Me notifier par e-mail','opt.hook': 'Titre au début', 'res.copy': 'Texte du post', 'res.copied': 'Copié',
     'footer': 'Fonctionne dans ton navigateur : voix et montage sont traités sur ton appareil, les clips restent chez toi',
   },
 };

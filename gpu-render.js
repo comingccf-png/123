@@ -183,6 +183,23 @@ export async function gpuRender(opts) {
 
   const totalLen = plan.length;
   let runOffset = 0;
+  // plan.words are timestamped assuming each run is simply glued end-to-end.
+  // The real output overlaps runs by FADE, so a word in run r appears r*FADE seconds EARLIER
+  // than its plan time. Shift the words once up front so the captions match the audio.
+  const words = [];
+  {
+    let out = 0;
+    for (let r = 0; r < plan.runs.length; r++) {
+      const runDur = plan.runs[r].e - plan.runs[r].s;
+      const shift = r * FADE;
+      for (const w of (plan.words || [])) {
+        if (w.start >= out - 0.01 && w.start < out + runDur + 0.01) {
+          words.push({ ...w, start: Math.max(0, w.start - shift), end: Math.max(0, w.end - shift) });
+        }
+      }
+      out += runDur;
+    }
+  }
   // A freeze-frame of the end of the previous run, for the FADE-second blend at the next cut.
   let prevCanvas = null, prevCtx = null, prevSig = null;
   // Set at the start of each run: skip the intro fade when scene barely changes (same shot continues).
@@ -273,7 +290,7 @@ export async function gpuRender(opts) {
         skipFadeIn = diffSig(sig, prevSig) < 18; // 0..255 scale; 18 ≈ "same shot"
         firstFrameChecked = true;
       }
-      if (subs && plan.words.length) drawCaption(ctx, outT, plan.words, style, font, outW, outH, hook ? plan.hook : '');
+      if (subs && words.length) drawCaption(ctx, outT, words, style, font, outW, outH, hook ? plan.hook : '');
       // In the first FADE seconds, draw the previous run's last frame on top with fading alpha —
       // a simple freeze-frame dissolve. No second decoder needed; blends smoothly on the GPU.
       if (!isFirst && prevCanvas && !skipFadeIn && localT < FADE) {

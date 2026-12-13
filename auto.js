@@ -45,41 +45,78 @@ function runs(ws) {
   return out.map((r) => ({ s: Math.max(0, r.s - PAD), e: r.e + PAD }));
 }
 
+// A phrase that reads like the START of a self-contained moment: question, hook word,
+// opening narrative cue, or a strong number. These make viewers stay in the first 2 seconds.
+const OPENERS_RX = /^(представь|представьте|слушай|слушайте|смотри|смотрите|знаешь|знаете|а\s+вот|но|однако|внезапно|оказывается|почему|зачем|как\s+|сейчас|важно|главно|секрет|правд|никогд|никто|всегд|look|listen|wait|imagine|but|however|suddenly|actually|why|how|turns\s+out|here\s+is|the\s+truth|the\s+secret)/i;
+function isHookStart(ws) {
+  const first = ws.slice(0, 8).map((w) => w.text).join(' ');
+  const lower = first.toLowerCase();
+  if (/\?/.test(first)) return true;
+  if (OPENERS_RX.test(lower)) return true;
+  if (HOOKS.some((h) => lower.includes(h))) return true;
+  if (/\d/.test(first)) return true;
+  return false;
+}
+function endsIdea(ws) {
+  const t = ws[ws.length - 1].text;
+  return /[.!?…]$/.test(t);
+}
+const spanLen = (ws) => ws[ws.length - 1].end - ws[0].start;
+
 export function planShorts(words, samples, rate, duration, opts = {}) {
   const minLen = opts.minLen ?? 20, maxLen = opts.maxLen ?? 50, maxShorts = opts.count ?? 5;
   const ph = phrases(words);
   if (!ph.length) return { shorts: [], phrases: [] };
   const globalLoud = loudness(samples, rate, 0, duration).mean || 1;
   const scored = ph.map((ws) => ({ ws, score: scorePhrase(ws, samples, rate, globalLoud) }));
+  const med = [...scored].sort((a, b) => a.score - b.score)[Math.floor(scored.length / 2)].score;
 
-  // Boring = below the median score (keeps roughly the stronger half; at least the top 40 %).
-  const sorted = scored.map((p) => p.score).sort((a, b) => a - b);
-  const mean = sorted.reduce((x, y) => x + y, 0) / sorted.length;
-  const sd = Math.sqrt(sorted.reduce((x, y) => x + (y - mean) ** 2, 0) / sorted.length);
-  // Stricter than the median: only phrases clearly above average survive (but never fewer than the top 25 %).
-  const cut = Math.min(Math.max(sorted[Math.floor(sorted.length * 0.5)], mean + 0.4 * sd), sorted[Math.floor(sorted.length * 0.75)]);
-  const kept = scored.filter((p) => p.score >= cut);
-  const info = scored.map((p) => ({ text: p.ws.map((w) => w.text).join(' '), kept: p.score >= cut, start: p.ws[0].start }));
+  // Grow a CONTIGUOUS window of phrases starting from phrase i. We only extend forward,
+  // and only if the next phrase starts within a few seconds of the previous (same scene).
+  // We stop at a natural sentence end once we have at least minLen seconds.
+  const cands = [];
+  for (let i = 0; i < scored.length; i++) {
+    const starter = scored[i];
+    const hook = isHookStart(starter.ws);
+    if (!hook && starter.score < med) continue; // only strong or hook-like starts
+    const group = [starter];
+    let srcEnd = starter.ws[starter.ws.length - 1].end;
+    let len = spanLen(starter.ws);
+    for (let j = i + 1; j < scored.length; j++) {
+      const next = scored[j];
+      const gap = next.ws[0].start - srcEnd;
+      if (gap > 3) break;                       // not the same scene any more
+      const addLen = (next.ws[next.ws.length - 1].end) - srcEnd;
+      if (len + addLen > maxLen) break;
+      group.push(next);
+      srcEnd = next.ws[next.ws.length - 1].end;
+      len += addLen;
+      if (len >= minLen && endsIdea(next.ws)) break; // satisfying close
+    }
+    if (len < minLen) continue;
+    const sum = group.reduce((n, p) => n + p.score, 0);
+    const closed = endsIdea(group[group.length - 1].ws) ? 1.2 : 0;
+    const score = sum / Math.sqrt(group.length) + (hook ? 2.0 : 0) + closed;
+    const s0 = group[0].ws[0].start, e0 = group[group.length - 1].ws[group[0].ws.length - 1].end;
+    cands.push({ group, start: s0, end: srcEnd, score, len });
+  }
 
-  // Group kept phrases in story order; start a new short when it is long enough
-  // or when the next kept phrase is far away in the source (different topic).
-  const groups = [];
-  let g = [], gLen = 0;
-  const flush = () => { if (g.length) groups.push(g); g = []; gLen = 0; };
-  kept.forEach((p, i) => {
-    const r = runs(p.ws);
-    const len = r.reduce((n, x) => n + x.e - x.s, 0);
-    const prev = kept[i - 1];
-    const far = prev && p.ws[0].start - prev.ws[prev.ws.length - 1].end > 90;
-    if (g.length && (far || gLen + len > maxLen)) flush();
-    g.push({ ...p, runs: r, len });
-    gLen += len;
-  });
-  flush();
+  // Deduplicate overlapping candidates, keep the strongest first.
+  cands.sort((a, b) => b.score - a.score);
+  const picked = [];
+  for (const c of cands) {
+    if (picked.every((p) => c.end <= p.start + 0.1 || c.start >= p.end - 0.1)) picked.push(c);
+    if (picked.length >= maxShorts) break;
+  }
 
-  const shorts = groups.map((grp) => assemble(grp, words)).filter((s) => s.length >= Math.min(minLen, duration * 0.3));
+  // Assemble: inside each candidate drop silences but keep phrases in their natural order.
+  const shorts = picked.map((c) => {
+    const grp = c.group.map((p) => ({ ...p, runs: runs(p.ws) }));
+    return assemble(grp, words);
+  }).filter((s) => s.length >= Math.min(minLen, duration * 0.3));
 
-  return { shorts: shorts.sort((a, b) => b.score - a.score).slice(0, maxShorts), phrases: info };
+  // Return in source order so the viewer sees a coherent lineup.
+  return { shorts: shorts.sort((a, b) => a.runs[0].s - b.runs[0].s), phrases: [] };
 }
 
 // Glue the word runs of a group of phrases; words get times on the new timeline (for subtitles).

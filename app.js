@@ -195,7 +195,8 @@ async function getFFmpeg() {
     return f;
   };
   ffmpeg = make();
-  const base = new URL('./vendor/core/', location.href).href;
+  // Big wasm files live on a public CDN so this project fits Cloudflare Pages' 25 MB/file limit.
+  const base = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd/';
   await ffmpeg.load({ coreURL: base + 'ffmpeg-core.js', wasmURL: base + 'ffmpeg-core.wasm' });
   return ffmpeg;
 }

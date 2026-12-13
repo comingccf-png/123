@@ -4,7 +4,8 @@ import { transcribe, toAss } from './subs.js';
 import { planShorts, planEdit } from './auto.js';
 import { T, applyI18n, uiLang } from './i18n.js';
 import { saveCut, listCuts, cutURL, deleteCut, usedBytes, LIMIT } from './storage.js';
-import { gpuAvailable, gpuRender } from './gpu-render.js';
+let _gpuMod = null;
+async function gpuMod() { return _gpuMod || (_gpuMod = await import('./gpu-render.js')); }
 
 let fontReady = false;
 async function ensureFont(ff) {
@@ -20,14 +21,75 @@ const video = $('video'), frame = $('frame'), pan = $('pan'), status = $('status
 let file = null, start = 0, end = 0, ffmpeg = null;
 let inName = null, allWords = null; // input written to ffmpeg once; full-video transcript from auto mode
 
+
+// Remember the user's choices between visits so they don't re-pick everything each time.
+const PREFS_KEYS = ['speed', 'quality', 'subStyle', 'subFont', 'frameMode', 'len', 'lenMin', 'lenMax', 'count', 'lang', 'strength', 'hook', 'subs'];
+function loadPrefs() {
+  try {
+    const p = JSON.parse(localStorage.getItem('SOK_PREFS') || '{}');
+    for (const k of PREFS_KEYS) {
+      const el = document.getElementById(k); if (!el || !(k in p)) continue;
+      if (el.type === 'checkbox') el.checked = !!p[k]; else el.value = p[k];
+    }
+    if (p.mode && ['shorts','video'].includes(p.mode)) {
+      const b = document.querySelector('.modes button[data-mode=' + p.mode + ']'); if (b) b.click();
+    }
+  } catch {}
+}
+function savePrefs() {
+  try {
+    const out = {};
+    for (const k of PREFS_KEYS) { const el = document.getElementById(k); if (el) out[k] = el.type === 'checkbox' ? el.checked : el.value; }
+    out.mode = (typeof mode !== 'undefined') ? mode : 'shorts';
+    localStorage.setItem('SOK_PREFS', JSON.stringify(out));
+  } catch {}
+}
+// Smart default for the speech model based on UI language: Russian/Spanish/Portuguese benefit
+// a lot from a bigger model, so we start at Accurate (small) there; English — Fast (base).
+function defaultSpeedForLang() {
+  const lang = (document.getElementById('uiLang').value || 'ru');
+  return (lang === 'en') ? 'fast' : 'accurate';
+}
+
 applyI18n();
 $('uiLang').value = uiLang();
+if (!localStorage.getItem('SOK_PREFS')) { try { const sp = document.getElementById('speed'); if (sp) sp.value = defaultSpeedForLang(); } catch {} }
+loadPrefs();
+// Save on any change.
+document.addEventListener('change', (e) => { if (e.target && e.target.id && PREFS_KEYS.includes(e.target.id)) savePrefs(); });
+
 const SPEECH = { ru: 'russian', en: 'english', es: 'spanish', pt: 'portuguese', de: 'german', fr: 'french' };
 $('lang').value = SPEECH[uiLang()] || 'auto';
 $('uiLang').onchange = () => { applyI18n($('uiLang').value); $('lang').value = SPEECH[uiLang()]; refreshModeTexts(); renderProfile(); if (typeof subPreview === 'function') subPreview(); };
 const speechLang = () => ($('lang').value === 'auto' ? null : $('lang').value);
 
 const fmt = (t) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
+
+// Browser notification + flashing tab title when the long cutting is done, so the user can leave the tab.
+let notifPermTried = false;
+async function askNotif() {
+  if (notifPermTried) return;
+  notifPermTried = true;
+  if (!('Notification' in window)) return;
+  if (Notification.permission === 'default') { try { await Notification.requestPermission(); } catch {} }
+}
+let titleTimer = null;
+function flashTitle(text) {
+  clearInterval(titleTimer);
+  const orig = document.title;
+  let on = true;
+  titleTimer = setInterval(() => { document.title = on ? text : orig; on = !on; }, 1200);
+  const stop = () => { clearInterval(titleTimer); document.title = orig; document.removeEventListener('visibilitychange', stop); };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) stop(); });
+}
+function notifyDone(count) {
+  const text = count > 1 ? `SOK · ${count} ${T('short').toLowerCase()}, ${T('n.done')}` : `SOK · ${T('n.ready')}`;
+  if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
+    try { new Notification(text, { body: T('n.body'), icon: './icon.svg', tag: 'sok-done' }); } catch {}
+  }
+  if (document.hidden) flashTitle('🟠 ' + text);
+}
+
 const vertical = () => document.querySelector('input[name=fmt]:checked').value === 'vertical';
 
 function load(f) {
@@ -113,7 +175,7 @@ $('export').onclick = async () => {
           .map((w) => ({ ...w, start: w.start - start, end: w.end - start }));
       } else {
         status.textContent = 'Достаю звук…';
-        const samples = await audio(ff, seg);
+        const samples = normalizeMono(await audio(ff, seg));
         words = await transcribe(samples, speechLang(), (s) => { if (s !== 'webgpu' && s !== 'wasm') status.textContent = s; }, () => {}, $('speed').value);
       }
       if (words.length) {
@@ -147,6 +209,18 @@ async function writeInput(ff) {
   inName = 'in.' + ext;
   await ff.writeFile(inName, await fetchFile(file));
   return inName;
+}
+
+
+// Peak-normalize mono samples so quiet recordings aren't guessed as silence by Whisper.
+function normalizeMono(samples) {
+  let peak = 1e-6;
+  for (let i = 0; i < samples.length; i += 32) { const a = Math.abs(samples[i]); if (a > peak) peak = a; }
+  if (peak > 0.95) return samples; // already loud
+  const g = Math.min(8, 0.9 / peak);
+  const out = new Float32Array(samples.length);
+  for (let i = 0; i < samples.length; i++) out[i] = Math.max(-1, Math.min(1, samples[i] * g));
+  return out;
 }
 
 async function audio(ff, seg) {
@@ -213,7 +287,7 @@ document.querySelectorAll('.modes button').forEach((b) => b.onclick = () => {
 });
 
 // Auto mode: one click -> ready Shorts or one clean video.
-$('findMoments').onclick = async () => {
+$('findMoments').onclick = async () => { askNotif();
   if (!file) return;
   const btn = $('findMoments'); btn.disabled = true; $('export').disabled = true;
   const ol = $('moments'); ol.innerHTML = ''; $('results').hidden = true;
@@ -223,7 +297,7 @@ $('findMoments').onclick = async () => {
     const ff = await getFFmpeg();
     const input = await writeInput(ff);
     setStep('audio');
-    const samples = await audio(ff, ['-i', input]);
+    const samples = normalizeMono(await audio(ff, ['-i', input]));
     setStep('asr');
     allWords = await transcribe(samples, speechLang(), (m) => { if (m === 'webgpu' || m === 'wasm') usedDevice = m; }, (f, fresh, kind) => { if (kind !== 'download') setFrac(f); }, $('speed').value);
     setStep('pick');
@@ -254,6 +328,7 @@ $('findMoments').onclick = async () => {
     const took = Math.round((performance.now() - t0) / 1000);
     $('pstep').textContent += ` · ${Math.floor(took / 60)}:${String(took % 60).padStart(2, '0')} · ${T(usedDevice === 'webgpu' ? 'dev.gpu' : 'dev.cpu')}`;
     renderProfile();
+    notifyDone(items.length);
     $('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
   } catch (e) {
     console.error(e);
@@ -287,14 +362,14 @@ function cropFilter(vert = vertical()) {
 // One ffmpeg pass per short: every kept piece is opened as its own (seeked) input, the pieces are joined
 // with the concat filter, then framing and subtitles are applied once and encoded once.
 let gpuChecked = null;
-async function gpuOk(w, h) { const k = `${w}x${h}`; if (!gpuChecked) gpuChecked = {}; if (k in gpuChecked) return gpuChecked[k]; gpuChecked[k] = await gpuAvailable(w, h).catch(() => false); return gpuChecked[k]; }
+// GPU detection is handled inline with the lazy-loaded gpu-render module.
 
 async function renderShort(ff, input, plan, onFrac = () => {}, vert = vertical()) {
   const { w, h } = outSize(vert);
   // Try the hardware path first: WebCodecs + Mediabunny.
-  if (await gpuOk(w, h)) {
+  const g = await gpuMod(); if (await g.gpuAvailable(w, h).catch(()=>false)) {
     try {
-      const data = await gpuRender({
+      const data = await g.gpuRender({
         file, plan, vert, outW: w, outH: h,
         subs: $('subs').checked, style: $('subStyle').value, font: $('subFont').value,
         hook: vert && $('hook').checked, frameMode: $('frameMode').value, pan: pan.value / 100,

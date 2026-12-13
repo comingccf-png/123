@@ -113,8 +113,8 @@ h1 .hl { color: var(--juice); }
 .tl-legend .dot.keep  { background: linear-gradient(135deg, #ff6b2c, #ffd166 60%, #c84b96); }
 
 /* The "press" moment: water segments visibly squeeze away, phones rise. */
-.pressed .tl-bar .water { flex-grow: 0.3; opacity: .35; }
-.pressed .tl-bar .seg:not(.water) { transform: scaleY(1.08); box-shadow: 0 0 0 1px rgba(255,255,255,.25) inset; }
+.pressed .tl-bar .water { opacity: .55; filter: saturate(.6); }
+.pressed .tl-bar .seg:not(.water) { box-shadow: 0 0 0 1px rgba(255,255,255,.3) inset, 0 6px 14px -6px rgba(0,0,0,.6); }
 .glasses { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding: 0 8%; }
 .ph { aspect-ratio: 9 / 16; border-radius: 18px; background: var(--c); position: relative; overflow: hidden; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 16px 32px -12px rgba(29, 27, 24, .25); opacity: 0; transform: translateY(16px); transition: opacity .6s var(--ease), transform .6s var(--ease); }
 .ph::before { content: ''; position: absolute; inset: 40% 18% 0; border-radius: 50% 50% 0 0; background: rgba(29, 27, 24, .14); }

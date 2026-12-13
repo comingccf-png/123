@@ -69,23 +69,28 @@ export function planShorts(words, samples, rate, duration, opts = {}) {
   if (!ph.length) return { shorts: [], phrases: [] };
   const globalLoud = loudness(samples, rate, 0, duration).mean || 1;
   const scored = ph.map((ws) => ({ ws, score: scorePhrase(ws, samples, rate, globalLoud) }));
-  const med = [...scored].sort((a, b) => a.score - b.score)[Math.floor(scored.length / 2)].score;
+  const sortedScores = [...scored].map((p) => p.score).sort((a, b) => a - b);
+  const med = sortedScores[Math.floor(sortedScores.length / 2)];
+  const q25 = sortedScores[Math.floor(sortedScores.length * 0.25)]; // keep anything above the lower quartile
 
-  // Grow a CONTIGUOUS window of phrases starting from phrase i. We only extend forward,
-  // and only if the next phrase starts within a few seconds of the previous (same scene).
+  // Grow a CONTIGUOUS window of phrases starting from phrase i. We extend forward only,
+  // and only while the next phrase starts within a few seconds of the previous one (same scene).
   // We stop at a natural sentence end once we have at least minLen seconds.
+  const MAX_GAP = 6; // seconds — dialogues in films breathe, so 6 s is still "one scene".
   const cands = [];
   for (let i = 0; i < scored.length; i++) {
     const starter = scored[i];
     const hook = isHookStart(starter.ws);
-    if (!hook && starter.score < med) continue; // only strong or hook-like starts
+    // Keep any phrase whose score is above the lower quartile; prefer hooks.
+    if (!hook && starter.score < q25) continue;
     const group = [starter];
     let srcEnd = starter.ws[starter.ws.length - 1].end;
     let len = spanLen(starter.ws);
+    // Grow forward while contiguous and under maxLen.
     for (let j = i + 1; j < scored.length; j++) {
       const next = scored[j];
       const gap = next.ws[0].start - srcEnd;
-      if (gap > 3) break;                       // not the same scene any more
+      if (gap > MAX_GAP) break;
       const addLen = (next.ws[next.ws.length - 1].end) - srcEnd;
       if (len + addLen > maxLen) break;
       group.push(next);
@@ -93,11 +98,45 @@ export function planShorts(words, samples, rate, duration, opts = {}) {
       len += addLen;
       if (len >= minLen && endsIdea(next.ws)) break; // satisfying close
     }
+    // If we are still short, grow backwards for context (never past the previous candidate's end).
+    if (len < minLen) {
+      let k = i - 1;
+      while (k >= 0 && len < minLen) {
+        const prev = scored[k];
+        const gap = starter.ws[0].start - prev.ws[prev.ws.length - 1].end;
+        if (gap > MAX_GAP) break;
+        const addLen = starter.ws[0].start - prev.ws[0].start;
+        if (len + addLen > maxLen) break;
+        group.unshift(prev);
+        len = srcEnd - prev.ws[0].start;
+        k--;
+      }
+    }
     if (len < minLen) continue;
     const sum = group.reduce((n, p) => n + p.score, 0);
     const closed = endsIdea(group[group.length - 1].ws) ? 1.2 : 0;
     const score = sum / Math.sqrt(group.length) + (hook ? 2.0 : 0) + closed;
     cands.push({ group, start: group[0].ws[0].start, end: srcEnd, score, len });
+  }
+
+  // Fallback: if nothing survived, take plain contiguous windows of the top-scoring phrases.
+  if (cands.length === 0) {
+    const topStarts = [...scored].map((p, i) => ({ i, score: p.score })).sort((a, b) => b.score - a.score).slice(0, 10).map((x) => x.i).sort((a, b) => a - b);
+    for (const i of topStarts) {
+      const group = [scored[i]];
+      let srcEnd = scored[i].ws[scored[i].ws.length - 1].end;
+      let len = spanLen(scored[i].ws);
+      for (let j = i + 1; j < scored.length && len < minLen * 1.2; j++) {
+        const gap = scored[j].ws[0].start - srcEnd;
+        if (gap > 8) break;
+        srcEnd = scored[j].ws[scored[j].ws.length - 1].end;
+        len = srcEnd - group[0].ws[0].start;
+        group.push(scored[j]);
+      }
+      if (len >= Math.min(minLen, duration * 0.3)) {
+        cands.push({ group, start: group[0].ws[0].start, end: srcEnd, score: group.reduce((n,p)=>n+p.score,0), len });
+      }
+    }
   }
 
   // Deduplicate overlapping candidates, keep the strongest first.

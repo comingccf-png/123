@@ -38,6 +38,7 @@ function ensureFonts() {
   return fontsReady;
 }
 
+const FADE = 0.15; // seconds — soft fade through black between kept runs.
 const upper = (s) => s.replace(/[.,!?…]+$/, '').toUpperCase();
 
 // Draw captions for one output frame onto ctx (already scaled to outW×outH).
@@ -182,6 +183,34 @@ export async function gpuRender(opts) {
 
   const totalLen = plan.length;
   let runOffset = 0;
+  // A freeze-frame of the end of the previous run, for the FADE-second blend at the next cut.
+  let prevCanvas = null, prevCtx = null, prevSig = null;
+  // Set at the start of each run: skip the intro fade when scene barely changes (same shot continues).
+  let skipFadeIn = false;
+  // We build the audio for the whole short in one buffer with overlap-adds, then push it once.
+  const perRunAudio = [];
+
+  // Tiny signature canvas (8x8) for cheap scene-similarity checks.
+  const sigW = 8, sigH = 14;
+  const sigCanvas = new OffscreenCanvas(sigW, sigH);
+  const sigCtx = sigCanvas.getContext('2d', { alpha: false });
+  function currentSignature() {
+    sigCtx.drawImage(canvas, 0, 0, sigW, sigH);
+    return sigCtx.getImageData(0, 0, sigW, sigH).data;
+  }
+  function diffSig(a, b) {
+    let s = 0;
+    for (let i = 0; i < a.length; i += 4) s += Math.abs(a[i]-b[i]) + Math.abs(a[i+1]-b[i+1]) + Math.abs(a[i+2]-b[i+2]);
+    return s / ((a.length / 4) * 3); // 0..255
+  }
+
+  function snapshotPrev() {
+    if (!prevCanvas) {
+      prevCanvas = new OffscreenCanvas(outW, outH);
+      prevCtx = prevCanvas.getContext('2d', { alpha: false });
+    }
+    prevCtx.drawImage(canvas, 0, 0);
+  }
 
   // Framing helpers (fit = whole frame on a blurred background; fill = 9:16 centre-crop with pan).
   function compose(srcCanvas) {
@@ -219,27 +248,87 @@ export async function gpuRender(opts) {
     const run = plan.runs[r];
     const runDur = run.e - run.s;
 
-    // --- Video: walk decoded frames in [run.s, run.e] and re-timestamp them on the output. ---
+    // --- Video: walk decoded frames of this run. Skip the last FADE seconds; those come back as
+    //     a dissolve on top of the next run's intro, so the cut feels soft instead of abrupt. ---
+    const isFirst = r === 0, isLast = r === plan.runs.length - 1;
+    const useFadeOut = !isLast;
+    let firstFrameChecked = false;
     for await (const wrap of sink.canvases(run.s, run.e)) {
       const srcT = wrap.timestamp;
-      const outT = (srcT - run.s) + runOffset;
-      if (outT < -0.01) continue; if (outT < 0) wrap.t = 0; const stamp = Math.max(0, outT);
+      const localT = srcT - run.s;              // 0..runDur
+      // Skip frames that belong to the last-FADE tail: we re-use the freeze-frame over the next run.
+      if (useFadeOut && localT > runDur - FADE) {
+        snapshotPrev(); prevSig = currentSignature();
+        continue;
+      }
+      const outT = localT + runOffset;
+      if (outT < -0.01) continue;
+      const stamp = Math.max(0, outT);
       const dur = Math.max(1 / 60, wrap.duration || 1 / 30);
       compose(wrap.canvas);
+      // On the first frame of a non-first run: compare with the previous run's last frame.
+      // If the scene barely changed (same shot across the cut), skip the dissolve entirely.
+      if (!firstFrameChecked && !isFirst && prevSig) {
+        const sig = currentSignature();
+        skipFadeIn = diffSig(sig, prevSig) < 18; // 0..255 scale; 18 ≈ "same shot"
+        firstFrameChecked = true;
+      }
       if (subs && plan.words.length) drawCaption(ctx, outT, plan.words, style, font, outW, outH, hook ? plan.hook : '');
+      // In the first FADE seconds, draw the previous run's last frame on top with fading alpha —
+      // a simple freeze-frame dissolve. No second decoder needed; blends smoothly on the GPU.
+      if (!isFirst && prevCanvas && !skipFadeIn && localT < FADE) {
+        const k = Math.min(1, localT / FADE);
+        ctx.globalAlpha = 1 - k;
+        ctx.drawImage(prevCanvas, 0, 0, outW, outH);
+        ctx.globalAlpha = 1;
+      }
+      // Remember the very last emitted composed frame too (in case the tail was skipped before snapshot).
+      if (useFadeOut && localT > runDur - FADE - 0.05) { snapshotPrev(); prevSig = currentSignature(); }
       await vSource.add(stamp, dur);
-      onFrac(Math.min(0.99, (outT) / totalLen));
+      onFrac(Math.min(0.99, outT / totalLen));
     }
 
-    // --- Audio: pull buffers, splice into one chunk per run and resample to 48 kHz stereo
-    //     (the hardware AAC encoder refuses other rates/channel counts in many browsers). ---
-    if (aSource && aSink) {
+    // --- Audio: pull buffers, resample once per run to 48 kHz stereo and keep them for later overlap-add. ---
+    if (aSink) {
       const chunks = [];
       for await (const b of aSink.buffers(run.s, run.e)) chunks.push(b.buffer);
-      if (chunks.length) await aSource.add(await concatResample(chunks, 48000, 2));
+      perRunAudio.push(chunks.length ? await concatResample(chunks, 48000, 2) : null);
     }
 
-    runOffset += runDur;
+    runOffset += runDur - (isLast ? 0 : FADE);
+  }
+
+  // Overlap-add every run's audio into one buffer with equal-power crossfades at each junction.
+  if (aSource) {
+    const rate = 48000, channels = 2;
+    const nFade = Math.round(FADE * rate);
+    const starts = [];
+    let cursor = 0;
+    for (let r = 0; r < perRunAudio.length; r++) {
+      starts.push(cursor);
+      if (perRunAudio[r]) cursor += perRunAudio[r].length - (r < perRunAudio.length - 1 ? nFade : 0);
+    }
+    const out = new AudioBuffer({ numberOfChannels: channels, sampleRate: rate, length: cursor });
+    for (let r = 0; r < perRunAudio.length; r++) {
+      const buf = perRunAudio[r]; if (!buf) continue;
+      const s0 = starts[r];
+      const fadeIn = r > 0 ? nFade : 0;
+      const fadeOut = r < perRunAudio.length - 1 ? nFade : 0;
+      for (let c = 0; c < channels; c++) {
+        const src = buf.getChannelData(c);
+        const dst = out.getChannelData(c);
+        for (let i = 0; i < src.length; i++) {
+          const pos = s0 + i;
+          if (pos < 0 || pos >= dst.length) continue;
+          let g = 1;
+          if (i < fadeIn) g *= Math.sin((i / fadeIn) * Math.PI / 2);     // equal-power up
+          const tail = src.length - i;
+          if (tail <= fadeOut) g *= Math.sin((tail / fadeOut) * Math.PI / 2); // equal-power down
+          dst[pos] += src[i] * g;
+        }
+      }
+    }
+    await aSource.add(out);
   }
 
   vSource.close();

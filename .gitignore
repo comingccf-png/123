@@ -1,0 +1,5 @@
+node_modules/
+designs/
+test-*.mp4
+package-lock.json
+.claude/

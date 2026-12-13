@@ -10,6 +10,7 @@ async function ensureFont(ff) {
   if (fontReady) return;
   await ff.createDir('/fonts').catch(() => {});
   await ff.writeFile('/fonts/DejaVuSans-Bold.ttf', await fetchFile('./vendor/fonts/DejaVuSans-Bold.ttf'));
+  await ff.writeFile('/fonts/Montserrat-Black.ttf', await fetchFile('./vendor/fonts/Montserrat-Black.ttf'));
   fontReady = true;
 }
 
@@ -22,7 +23,7 @@ applyI18n();
 $('uiLang').value = uiLang();
 const SPEECH = { ru: 'russian', en: 'english', es: 'spanish', pt: 'portuguese', de: 'german', fr: 'french' };
 $('lang').value = SPEECH[uiLang()] || 'auto';
-$('uiLang').onchange = () => { applyI18n($('uiLang').value); $('lang').value = SPEECH[uiLang()]; refreshModeTexts(); renderProfile(); };
+$('uiLang').onchange = () => { applyI18n($('uiLang').value); $('lang').value = SPEECH[uiLang()]; refreshModeTexts(); renderProfile(); if (typeof subPreview === 'function') subPreview(); };
 const speechLang = () => ($('lang').value === 'auto' ? null : $('lang').value);
 
 const fmt = (t) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
@@ -50,7 +51,7 @@ video.addEventListener('loadedmetadata', () => {
 
 // Yellow box shows which 9:16 part of the picture goes into the clip.
 function drawFrame() {
-  if (!video.videoWidth || (typeof mode !== 'undefined' && mode === 'video')) { frame.hidden = true; return; }
+  if (!video.videoWidth || (typeof mode !== 'undefined' && mode === 'video') || $('frameMode').value === 'fit') { frame.hidden = true; return; }
   frame.hidden = false;
   const box = video.getBoundingClientRect();
   const scale = Math.min(box.width / video.videoWidth, box.height / video.videoHeight);
@@ -61,6 +62,7 @@ function drawFrame() {
   frame.style.left = offX + (shownW - w) * pan.value / 100 + 'px';
 }
 pan.addEventListener('input', drawFrame);
+$('frameMode').addEventListener('change', drawFrame);
 window.addEventListener('resize', drawFrame);
 document.querySelectorAll('input[name=fmt]').forEach((r) => r.addEventListener('change', drawFrame));
 
@@ -74,13 +76,20 @@ drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.ad
 drop.addEventListener('dragleave', () => drop.classList.remove('over'));
 drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('over'); load(e.dataTransfer.files[0]); });
 
+let usedDevice = null; // 'webgpu' (video card) or 'wasm' (processor), reported by the speech worker
+let onTime = null; // seconds of output encoded so far, for the progress counter
 async function getFFmpeg() {
   if (ffmpeg) return ffmpeg;
   status.textContent = 'Загружаю видеоредактор (один раз, ~30 МБ)…';
-  ffmpeg = new FFmpeg();
-  ffmpeg.on('progress', ({ progress }) => {
-    if (progress > 0 && progress <= 1 && !phase) status.textContent = `Обработка: ${Math.round(progress * 100)} %`;
-  });
+  const make = () => {
+    const f = new FFmpeg();
+    f.on('progress', ({ progress, time }) => {
+      if (onTime && time > 0) onTime(time / 1e6);
+      if (progress > 0 && progress <= 1 && !phase) status.textContent = `${Math.round(progress * 100)} %`;
+    });
+    return f;
+  };
+  ffmpeg = make();
   const base = new URL('./vendor/core/', location.href).href;
   await ffmpeg.load({ coreURL: base + 'ffmpeg-core.js', wasmURL: base + 'ffmpeg-core.wasm' });
   return ffmpeg;
@@ -93,9 +102,7 @@ $('export').onclick = async () => {
     const ff = await getFFmpeg();
     const input = await writeInput(ff);
     const p = (pan.value / 100).toFixed(3);
-    let vf = vertical()
-      ? `crop='min(iw,ih*9/16)':ih:'(iw-min(iw,ih*9/16))*${p}':0,scale=1080:1920,setsar=1`
-      : 'scale=trunc(iw/2)*2:trunc(ih/2)*2,setsar=1';
+    let vf = cropFilter(vertical());
     const seg = ['-ss', start.toFixed(2), '-i', input, '-t', (end - start).toFixed(2)];
 
     if ($('subs').checked) {
@@ -106,13 +113,12 @@ $('export').onclick = async () => {
       } else {
         status.textContent = 'Достаю звук…';
         const samples = await audio(ff, seg);
-        words = await transcribe(samples, speechLang(), (s) => (status.textContent = s));
+        words = await transcribe(samples, speechLang(), (s) => { if (s !== 'webgpu' && s !== 'wasm') status.textContent = s; }, () => {}, $('speed').value);
       }
       if (words.length) {
-        const w = vertical() ? 1080 : video.videoWidth - (video.videoWidth % 2);
-        const h = vertical() ? 1920 : video.videoHeight - (video.videoHeight % 2);
+        const { w, h } = outSize(vertical());
         await ensureFont(ff);
-        await ff.writeFile('subs.ass', new TextEncoder().encode(toAss(words, w, h, $('subStyle').value)));
+        await ff.writeFile('subs.ass', new TextEncoder().encode(toAss(words, w, h, $('subStyle').value, '', $('subFont').value)));
         vf += ',subtitles=subs.ass:fontsdir=/fonts';
       }
     }
@@ -157,7 +163,7 @@ let phase = null, buildSlice = [0, 1];
 let est = 60, real = 0, shown = 0, t0 = 0, last = 0, timer = null, finishing = false;
 function resetProgress() {
   real = 0; shown = 0; finishing = false; t0 = last = performance.now();
-  est = Math.max(20, (video.duration || 60) * 1.2); // first guess of the total time, seconds
+  est = Math.max(20, (video.duration || 60) * ($('speed').value === 'fast' && $('quality').value === '720' ? 1.5 : 1.8)); // first guess of the total time, seconds (measured on a 7-min podcast)
   $('pct').textContent = '0';
   $('pstep').innerHTML = `${T(mode === 'shorts' ? 'p.shorts' : 'p.video').replace(/…$/, '')}<span class="dots"><i></i><i></i><i></i></span>`;
   clearInterval(timer); timer = setInterval(stepNumber, 100);
@@ -182,8 +188,10 @@ function stepNumber() {
     if (real > 0.05) est += (el / real - est) * 0.05;
     speed = Math.min(4, (100 - shown) / Math.max(3, est - el));
   }
+  // Ahead of the real work: brake smoothly instead of stopping dead (the editor reports progress in bursts).
+  if (!finishing) speed *= Math.max(0.06, Math.min(1, 1 - (shown - real * 100 - 4) / 16));
   let next = shown + speed * dt;
-  if (!finishing) next = Math.min(next, 99, real * 100 + 8); // never far ahead of the real work
+  if (!finishing) next = Math.min(next, 99);
   shown = Math.max(shown, next);
   if (finishing && shown >= 100) { shown = 100; clearInterval(timer); }
   $('pct').textContent = String(Math.floor(shown));
@@ -200,7 +208,7 @@ document.querySelectorAll('.modes button').forEach((b) => b.onclick = () => {
   document.querySelectorAll('.opt[data-for]').forEach((o) => (o.hidden = o.dataset.for !== mode));
   refreshModeTexts();
   $('subStyle').value = mode === 'video' ? 'none' : 'classic'; $('subs').checked = mode !== 'video';
-  drawFrame();
+  drawFrame(); subPreview();
 });
 
 // Auto mode: one click -> ready Shorts or one clean video.
@@ -208,7 +216,7 @@ $('findMoments').onclick = async () => {
   if (!file) return;
   const btn = $('findMoments'); btn.disabled = true; $('export').disabled = true;
   const ol = $('moments'); ol.innerHTML = ''; $('results').hidden = true;
-  $('progress').hidden = false; resetProgress(); status.textContent = '';
+  $('progress').hidden = false; resetProgress(); status.textContent = ''; usedDevice = null;
   $('progress').scrollIntoView({ behavior: 'smooth', block: 'center' });
   try {
     const ff = await getFFmpeg();
@@ -216,11 +224,11 @@ $('findMoments').onclick = async () => {
     setStep('audio');
     const samples = await audio(ff, ['-i', input]);
     setStep('asr');
-    allWords = await transcribe(samples, speechLang(), () => {}, (f, fresh, kind) => { if (kind !== 'download') setFrac(f); });
+    allWords = await transcribe(samples, speechLang(), (m) => { if (m === 'webgpu' || m === 'wasm') usedDevice = m; }, (f, fresh, kind) => { if (kind !== 'download') setFrac(f); }, $('speed').value);
     setStep('pick');
     let items;
     if (mode === 'shorts') {
-      const [mn, mx] = $('len').value.split('-').map(Number);
+      const [mn, mx] = lenRange();
       const short = video.duration < 90;
       ({ shorts: items } = planShorts(allWords, samples, 16000, video.duration,
         short ? { minLen: 5, maxLen: mx, count: 2 } : { minLen: mn, maxLen: mx, count: Number($('count').value) }));
@@ -242,6 +250,8 @@ $('findMoments').onclick = async () => {
     }
     buildSlice = [0, 1]; setFrac(1); finishProgress();
     $('pstep').textContent = vert ? `${T('done.shorts')}: ${items.length}` : `${T('done.video')}: ${fmt(items[0].removed)}`;
+    const took = Math.round((performance.now() - t0) / 1000);
+    $('pstep').textContent += ` · ${Math.floor(took / 60)}:${String(took % 60).padStart(2, '0')} · ${T(usedDevice === 'webgpu' ? 'dev.gpu' : 'dev.cpu')}`;
     renderProfile();
     $('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
   } catch (e) {
@@ -250,38 +260,54 @@ $('findMoments').onclick = async () => {
   } finally { btn.disabled = false; $('export').disabled = false; phase = null; if (!finishing) clearInterval(timer); }
 };
 
-function cropFilter(vert = vertical()) {
-  const p = (pan.value / 100).toFixed(3);
-  return vert
-    ? `crop='min(iw,ih*9/16)':ih:'(iw-min(iw,ih*9/16))*${p}':0,scale=1080:1920,setsar=1`
-    : 'scale=trunc(iw/2)*2:trunc(ih/2)*2,setsar=1';
+// Output size from the quality choice: 720p renders about twice as fast as 1080p.
+function outSize(vert = vertical()) {
+  const hd = $('quality').value === '720';
+  if (vert) return hd ? { w: 720, h: 1280 } : { w: 1080, h: 1920 };
+  let w = video.videoWidth, h = video.videoHeight;
+  if (hd && h > 720) { w = Math.round(w * 720 / h); h = 720; }
+  return { w: w - (w % 2), h: h - (h % 2) };
 }
 
+function cropFilter(vert = vertical()) {
+  const p = (pan.value / 100).toFixed(3);
+  const { w, h } = outSize(vert);
+  if (vert && $('frameMode').value === 'fit') {
+    // Whole frame in the middle (everyone in the shot), the same picture enlarged and blurred above and below.
+    // The background is blurred at quarter size, which is much faster in the browser.
+    return `split[a][b];[a]scale=${w / 4}:${h / 4}:force_original_aspect_ratio=increase,crop=${w / 4}:${h / 4},boxblur=8:2,scale=${w}:${h},eq=brightness=-0.08[bg];`
+      + `[b]scale=${w}:-2[fg];[bg][fg]overlay=0:(H-h)/2,setsar=1`;
+  }
+  return vert
+    ? `crop='min(iw,ih*9/16)':ih:'(iw-min(iw,ih*9/16))*${p}':0,scale=${w}:${h},setsar=1`
+    : `scale=${w}:${h},setsar=1`;
+}
+
+// One ffmpeg pass per short: every kept piece is opened as its own (seeked) input, the pieces are joined
+// with the concat filter, then framing and subtitles are applied once and encoded once.
 async function renderShort(ff, input, plan, onFrac = () => {}, vert = vertical()) {
-  const parts = [];
-  for (let k = 0; k < plan.runs.length; k++) {
-    const r = plan.runs[k], name = `p${k}.mp4`;
-    await ff.exec(['-ss', r.s.toFixed(3), '-i', input, '-t', (r.e - r.s).toFixed(3), '-vf', cropFilter(vert),
-      '-r', '30', '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '18', '-c:a', 'aac', '-ar', '48000', '-ac', '2', name]);
-    parts.push(name);
-    onFrac((k + 1) / (plan.runs.length + 2));
-  }
-  await ff.writeFile('list.txt', new TextEncoder().encode(parts.map((n) => `file '${n}'`).join('\n')));
-  const args = ['-f', 'concat', '-safe', '0', '-i', 'list.txt'];
-  let vf = 'null';
+  const args = [];
+  plan.runs.forEach((r) => args.push('-ss', r.s.toFixed(3), '-t', (r.e - r.s).toFixed(3), '-i', input));
+  const n = plan.runs.length;
+  const ins = plan.runs.map((_, k) => `[${k}:v][${k}:a]`).join('');
+  let tail = '';
   if ($('subs').checked && plan.words.length) {
-    const w = vert ? 1080 : video.videoWidth - (video.videoWidth % 2);
-    const h = vert ? 1920 : video.videoHeight - (video.videoHeight % 2);
+    const { w, h } = outSize(vert);
     await ensureFont(ff);
-    await ff.writeFile('subs.ass', new TextEncoder().encode(toAss(plan.words, w, h, $('subStyle').value, vert && $('hook').checked ? plan.hook : '')));
-    vf = 'subtitles=subs.ass:fontsdir=/fonts';
+    await ff.writeFile('subs.ass', new TextEncoder().encode(toAss(plan.words, w, h, $('subStyle').value, vert && $('hook').checked ? plan.hook : '', $('subFont').value)));
+    tail = ',subtitles=subs.ass:fontsdir=/fonts';
   }
-  await ff.exec([...args, '-vf', vf, '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '23', '-c:a', 'aac', '-b:a', '128k',
-    '-movflags', '+faststart', 'short.mp4']);
+  const graph = `${ins}concat=n=${n}:v=1:a=1[cv][ca];[cv]fps=30,${cropFilter(vert)}${tail}[vo]`;
+  onTime = (t) => onFrac(Math.min(0.99, t / Math.max(1, plan.length)));
+  try {
+    await ff.exec([...args, '-filter_complex', graph, '-map', '[vo]', '-map', '[ca]',
+      '-c:v', 'libx264', '-preset', 'superfast', '-crf', '21', '-c:a', 'aac', '-b:a', '128k', '-ar', '48000', '-ac', '2',
+      '-movflags', '+faststart', 'short.mp4']);
+  } finally { onTime = null; }
   onFrac(1);
   const data = await ff.readFile('short.mp4');
-  for (const n of [...parts, 'list.txt', 'short.mp4']) await ff.deleteFile(n).catch(() => {});
-  if (!data.length) throw new Error('пустой результат');
+  for (const f of ['short.mp4', 'subs.ass']) await ff.deleteFile(f).catch(() => {});
+  if (!data.length) throw new Error('empty result');
   return data;
 }
 
@@ -356,4 +382,53 @@ const press = document.querySelector('.press');
 if (press) setTimeout(() => press.classList.add('pressed'), 500);
 
 // Installable app + faster repeat visits.
-if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('./sw.js').catch(() => {});
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+// Own length: "custom" in the list shows two number fields (seconds).
+function lenRange() {
+  if ($('len').value !== 'custom') return $('len').value.split('-').map(Number);
+  let a = Math.max(5, Number($('lenMin').value) || 15), b = Math.max(a + 5, Number($('lenMax').value) || 60);
+  return [a, Math.min(b, 180)];
+}
+$('len').addEventListener('change', () => ($('lenCustom').hidden = $('len').value !== 'custom'));
+
+// Live subtitle preview over the loaded video: words swap like in the real short, in the chosen style and font.
+let pvTimer = null;
+function subPreview() {
+  const box = $('subPreview'), st = $('subStyle').value;
+  clearInterval(pvTimer);
+  if (st === 'none' || !video.videoWidth) { box.hidden = true; return; }
+  box.hidden = false;
+  box.className = `subpv s-${st} f-${$('subFont').value}`;
+  const words = (allWords && allWords.length ? allWords.slice(0, 9).map((w) => w.text) : T('sub.sample').split(' '))
+    .map((w) => w.replace(/[.,!?…]+$/, '').toUpperCase()).filter(Boolean);
+  let k = 0;
+  const show = () => {
+    if (st === 'karaoke') {
+      const g = Math.floor(k / 3) * 3, grp = words.slice(g, g + 3);
+      box.innerHTML = grp.map((w, j) => `<span${g + j === k ? ' class="cur"' : ''}>${w}</span>`).join(' ');
+    } else {
+      box.innerHTML = `<span${st === 'pop' ? ' class="pop"' : ''}>${words[k]}</span>`;
+    }
+    k = (k + 1) % words.length;
+  };
+  show(); pvTimer = setInterval(show, 450);
+  // Place it at 70 % of the shown picture's height.
+  const r = video.getBoundingClientRect(), sc = Math.min(r.width / video.videoWidth, r.height / video.videoHeight);
+  const shownH = video.videoHeight * sc, top = (r.height - shownH) / 2;
+  box.style.top = top + shownH * 0.7 + 'px';
+  box.style.fontSize = Math.max(14, shownH * 0.075) + 'px';
+}
+['subStyle', 'subFont'].forEach((id) => $(id).addEventListener('change', subPreview));
+video.addEventListener('loadedmetadata', subPreview);
+window.addEventListener('resize', subPreview);
+
+// Theme toggle: browser theme by default; a click picks the opposite and remembers it.
+$('themeBtn').onclick = () => {
+  const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  const next = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  localStorage.setItem('theme', next);
+};

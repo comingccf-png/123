@@ -3,19 +3,20 @@
 let worker = null;
 
 // Runs Whisper in asr-worker.js. onProgress(fraction 0..1, newWords[], kind) keeps the page informed.
-export function transcribe(samples, language, onStatus = () => {}, onProgress = () => {}) {
+export function transcribe(samples, language, onStatus = () => {}, onProgress = () => {}, model = 'accurate') {
   if (!worker) worker = new Worker(new URL('./asr-worker.js', import.meta.url), { type: 'module' });
   return new Promise((resolve, reject) => {
     const words = [];
     worker.onmessage = ({ data: m }) => {
       if (m.type === 'download') { onStatus(`${Math.round(m.loaded / 1e6)} / ${Math.round(m.total / 1e6)} MB`); onProgress(m.loaded / m.total, [], 'download'); }
       else if (m.type === 'words') { words.push(...m.words); onProgress(m.frac, m.words, 'asr'); }
+      else if (m.type === 'device') onStatus(m.device);
       else if (m.type === 'done') resolve(words);
       else if (m.type === 'error') reject(new Error(m.message));
     };
     worker.onerror = (e) => reject(new Error(e.message || 'worker error'));
     const copy = samples.slice(); // the worker gets its own copy (transferred, no extra memory kept here)
-    worker.postMessage({ samples: copy, language }, [copy.buffer]);
+    worker.postMessage({ samples: copy, language, model }, [copy.buffer]);
   });
 }
 
@@ -34,7 +35,8 @@ export const SUB_STYLES = {
   pop: 'Крупные с прыжком',
 };
 
-export function toAss(words, width, height, style = 'classic', title = '') {
+export function toAss(words, width, height, style = 'classic', title = '', font = 'montserrat') {
+  const fname = font === 'dejavu' ? 'DejaVu Sans' : 'Montserrat Black', bold = font === 'dejavu' ? -1 : 0;
   const small = Math.min(width, height);
   const size = Math.round((height > width ? height * 0.055 : small * 0.075) * (style === 'pop' ? 1.25 : 1));
   const outline = Math.max(2, Math.round(size / 16));
@@ -50,8 +52,8 @@ WrapStyle: 2
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: H,DejaVu Sans,${Math.round(size * 0.62)},&H00141414,&H00141414,&H00FFFFFF,&H00FFFFFF,-1,0,0,0,100,100,0,0,3,${Math.round(size / 3)},0,8,60,60,${Math.round(height * 0.14)}
-Style: W,DejaVu Sans,${size},${primary},${white},${style === 'box' ? back : black},${back},-1,0,0,0,100,100,0,0,${border},${style === 'box' ? Math.round(size / 4) : outline},${style === 'pop' ? 3 : 0},5,20,20,0
+Style: H,${fname},${Math.round(size * 0.62)},&H00141414,&H00141414,&H00FFFFFF,&H00FFFFFF,-1,0,0,0,100,100,0,0,3,${Math.round(size / 3)},0,8,60,60,${Math.round(height * 0.14)}
+Style: W,${fname},${size},${primary},${white},${style === 'box' ? back : black},${back},${bold},0,0,0,100,100,0,0,${border},${style === 'box' ? Math.round(size / 4) : outline},${style === 'pop' ? 3 : 0},5,20,20,0
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -71,7 +73,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
       const grp = words.slice(g, g + 3);
       // Fit the whole group into 90 % of the width (bold caps are ~0.68 em wide per letter).
       const chars = grp.reduce((n, o) => n + clean(o).length, 0) + grp.length - 1;
-      const fs = Math.round(Math.min(size * 0.8, (width * 0.9) / (chars * 0.68)));
+      const fs = Math.round(Math.min(size * 0.8, (width * 0.9) / (chars * (font === 'dejavu' ? 0.68 : 0.8))));
       grp.forEach((w, k) => {
         const text = grp.map((o, j) => (j === k ? `{\\c&H0000FFC8&}${clean(o)}{\\c&H00FFFFFF&}` : clean(o))).join(' ');
         lines.push(`Dialogue: 0,${t(w.start)},${t(endOf(g + k))},W,,0,0,0,,{\\pos(${x},${y})\\fs${fs}}${text}`);

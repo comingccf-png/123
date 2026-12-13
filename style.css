@@ -3,6 +3,8 @@
    the press visual, the phones and the filling glass. Accent = tangerine. */
 @font-face { font-family: 'Unbounded'; font-weight: 500; font-display: swap; src: url(vendor/fonts/web/unbounded-cyrillic-500-normal.woff2) format('woff2'); unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
 @font-face { font-family: 'Unbounded'; font-weight: 500; font-display: swap; src: url(vendor/fonts/web/unbounded-latin-500-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Montserrat Black'; font-display: swap; src: url(vendor/fonts/Montserrat-Black.ttf) format('truetype'); }
+@font-face { font-family: 'DejaVu Sub'; font-display: swap; src: url(vendor/fonts/DejaVuSans-Bold.ttf) format('truetype'); }
 @font-face { font-family: 'Manrope'; font-weight: 400; font-display: swap; src: url(vendor/fonts/web/manrope-cyrillic-400-normal.woff2) format('woff2'); unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
 @font-face { font-family: 'Manrope'; font-weight: 400; font-display: swap; src: url(vendor/fonts/web/manrope-latin-400-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD; }
 @font-face { font-family: 'Manrope'; font-weight: 600; font-display: swap; src: url(vendor/fonts/web/manrope-cyrillic-600-normal.woff2) format('woff2'); unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
@@ -18,6 +20,7 @@
   --body: 'Manrope', 'Segoe UI', system-ui, sans-serif;
   --mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
   --ease: cubic-bezier(.2, .7, .2, 1);
+  --hatch-a: #e3dccf; --hatch-b: #ebe5da; --drop-hover: #fff8f2; color-scheme: light;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
@@ -70,7 +73,7 @@ h1 .hl { color: var(--juice); }
 .track-foot { margin-top: 12px; color: var(--juice-ink); }
 .track { display: flex; gap: 3px; height: 44px; margin-top: 12px; }
 .track i { flex: var(--g) 1 0; border-radius: 6px; position: relative; overflow: hidden; transition: flex-grow .9s var(--ease), opacity .6s, margin .9s var(--ease); }
-.track .w { background: repeating-linear-gradient(-45deg, #e3dccf 0 6px, #ebe5da 6px 12px); }
+.track .w { background: repeating-linear-gradient(-45deg, var(--hatch-a) 0 6px, var(--hatch-b) 6px 12px); }
 .track .w b { position: absolute; inset: 0; display: grid; place-items: center; font: 600 11px var(--body); color: var(--ink-3); white-space: nowrap; }
 .track .j { background: var(--c); }
 .pressed .track .w { flex-grow: 0; opacity: 0; margin: 0 -1.5px; }
@@ -91,7 +94,7 @@ main { max-width: 1200px; margin: 0 auto; padding: 0 32px 80px; }
 .drop svg { width: 28px; height: 28px; fill: none; stroke: var(--juice); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 .drop strong { font: 500 20px var(--display); }
 .drop span { color: var(--ink-3); font-size: 14px; }
-.drop:hover, .drop.over { border-color: var(--juice); background: #fff8f2; }
+.drop:hover, .drop.over { border-color: var(--juice); background: var(--drop-hover); }
 
 .how { margin-top: 96px; }
 .how ol { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
@@ -212,3 +215,37 @@ body.in-profile .hero, body.in-profile main > :not(#profile) { display: none !im
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0s !important; animation: none !important; }
 }
+
+/* Subtitle preview on the loaded video */
+.subpv { position: absolute; left: 0; right: 0; transform: translateY(-50%); text-align: center; pointer-events: none; color: #fff; line-height: 1.1; padding: 0 5%; }
+.subpv.f-montserrat { font-family: 'Montserrat Black', sans-serif; }
+.subpv.f-dejavu { font-family: 'DejaVu Sub', sans-serif; font-weight: 700; }
+.subpv span { -webkit-text-stroke: .06em #000; paint-order: stroke fill; }
+.subpv.s-yellow span { color: #ffd700; }
+.subpv.s-box span { -webkit-text-stroke: 0; background: rgba(0, 0, 0, .85); padding: .08em .25em; border-radius: .12em; }
+.subpv.s-karaoke { font-size: .8em; }
+.subpv.s-karaoke .cur { color: #c8ff00; }
+.subpv .pop { display: inline-block; font-size: 1.25em; animation: pvpop .16s ease-out; text-shadow: 0 .05em .08em rgba(0,0,0,.6); }
+@keyframes pvpop { from { transform: scale(.8); } 60% { transform: scale(1.08); } to { transform: scale(1); } }
+.len-custom .pair { display: flex; gap: 8px; }
+.len-custom input { width: 72px; height: 40px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--card); font-weight: 400; color: var(--ink); }
+
+/* Dark theme: follows the browser unless the visitor picked one with the toggle. */
+:root[data-theme="dark"] {
+  --paper: #151412; --paper-2: #24221e; --card: #1d1b18;
+  --ink: #f3eee6; --ink-2: #b5aea3; --ink-3: #847d72;
+  --line: rgba(243, 238, 230, .09); --line-2: rgba(243, 238, 230, .16);
+  --juice-ink: #ff8a57; --hatch-a: #2a2824; --hatch-b: #33302b; --drop-hover: #241c17; color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+  --paper: #151412; --paper-2: #24221e; --card: #1d1b18;
+  --ink: #f3eee6; --ink-2: #b5aea3; --ink-3: #847d72;
+  --line: rgba(243, 238, 230, .09); --line-2: rgba(243, 238, 230, .16);
+  --juice-ink: #ff8a57; --hatch-a: #2a2824; --hatch-b: #33302b; --drop-hover: #241c17; color-scheme: dark;
+  }
+}
+.theme-btn { width: 36px; padding: 0; justify-content: center; }
+.theme-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.glass { border-color: var(--ink); }
+.two .btn:first-child { background: var(--ink); color: var(--paper); border-color: var(--ink); }

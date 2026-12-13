@@ -2,7 +2,27 @@
 import { pipeline, env } from './vendor/transformers/transformers.web.min.js';
 
 env.backends.onnx.wasm.wasmPaths = new URL('./vendor/ort/', self.location.href).href;
-let asr = null;
+// One thread: the multi-threaded runtime hangs while loading in Chromium workers (tested 2026-12-13).
+env.backends.onnx.wasm.numThreads = 1;
+const pipes = {}; // one loaded pipeline per model + device
+
+const MODELS = { fast: 'onnx-community/whisper-tiny_timestamped', accurate: 'onnx-community/whisper-base_timestamped' };
+
+// Video card first (WebGPU, much faster), the processor (wasm) if there is no usable card.
+async function hasGPU() {
+  try { return !!(navigator.gpu && (await navigator.gpu.requestAdapter())); } catch { return false; }
+}
+async function load(model, device, onFile) {
+  const key = model + '|' + device;
+  if (pipes[key]) return pipes[key];
+  const opts = device === 'webgpu'
+    ? { device: 'webgpu', dtype: { encoder_model: 'fp32', decoder_model_merged: 'q4' } }
+    : { device: 'wasm', dtype: 'q8' };
+  const p = await pipeline('automatic-speech-recognition', MODELS[model], { ...opts, progress_callback: onFile });
+  // A quick test run: some cards load the model but fail on the first real pass.
+  await p(new Float32Array(16000), { task: 'transcribe', return_timestamps: 'word' });
+  return (pipes[key] = p);
+}
 
 function quietest(s, from, to) {
   let best = to, bestE = Infinity;
@@ -14,22 +34,22 @@ function quietest(s, from, to) {
   return best;
 }
 
-self.onmessage = async ({ data: { samples, language } }) => {
+self.onmessage = async ({ data: { samples, language, model = 'accurate' } }) => {
   try {
-    if (!asr) {
-      const files = {};
-      asr = await pipeline('automatic-speech-recognition', 'onnx-community/whisper-base_timestamped', {
-        dtype: 'q8',
-        device: 'wasm',
-        progress_callback: (p) => {
-          if (p.status === 'progress' && p.total) {
-            files[p.file] = [p.loaded, p.total];
-            const [l, t] = Object.values(files).reduce((a, b) => [a[0] + b[0], a[1] + b[1]], [0, 0]);
-            self.postMessage({ type: 'download', loaded: l, total: t });
-          }
-        },
-      });
+    const files = {};
+    const onFile = (p) => {
+      if (p.status === 'progress' && p.total) {
+        files[p.file] = [p.loaded, p.total];
+        const [l, t] = Object.values(files).reduce((x, y) => [x[0] + y[0], x[1] + y[1]], [0, 0]);
+        self.postMessage({ type: 'download', loaded: l, total: t });
+      }
+    };
+    let asr = null, device = 'wasm';
+    if (await hasGPU()) {
+      try { asr = await load(model, 'webgpu', onFile); device = 'webgpu'; } catch (e) { console.warn('WebGPU failed, using CPU', e); }
     }
+    if (!asr) asr = await load(model, 'wasm', onFile);
+    self.postMessage({ type: 'device', device });
     // Own 28 s pieces, cut at the quietest spot near the edge, so progress can be reported.
     const rate = 16000, piece = 28 * rate;
     let pos = 0;

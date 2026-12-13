@@ -106,6 +106,7 @@ function assemble(grp, words) {
   let hook = best.ws.map((w) => w.text).join(' ').replace(/\s+/g, ' ').trim();
   const hw = hook.split(' ');
   if (hw.length > 7) hook = hw.slice(0, 7).join(' ') + '…';
+  hook = hook.charAt(0).toUpperCase() + hook.slice(1).replace(/[.,;:]+$/, '');
   return { runs: merged, words: out, length: offset, score, hook, text: grp.map((p) => p.ws.map((w) => w.text).join(' ')).join(' ') };
 }
 

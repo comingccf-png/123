@@ -155,6 +155,9 @@ const D = {
 // SOK brand texts (override the older keys above).
 const BRAND = {
   ru: {
+    'opt.speed': 'Распознавание', 'speed.acc': 'Точно', 'speed.fast': 'Быстро', 'opt.quality': 'Качество', 'q.720': '720p, быстрее', 'dev.gpu': 'видеокарта', 'dev.cpu': 'процессор',
+    'len.custom': 'Своя', 'len.range': 'От и до, секунд', 'opt.font': 'Шрифт', 'sub.sample': 'Вот так будут выглядеть твои субтитры',
+    'opt.frame': 'Кадр', 'frame.fit': 'Весь кадр + размытый фон', 'frame.fill': 'Обрезать по центру',
     'nav.how': 'Как работает', 'hero.h1a': 'Убираем воду.', 'hero.h1b': 'Оставляем сок',
     'hero.p': 'Загрузи стрим, подкаст или урок. SOK вырежет паузы и скучные куски, а лучшее соберёт в вертикальные шортсы с субтитрами и заголовком',
     'hero.cta': 'Выжать видео', 'hero.more': 'Как это работает',
@@ -175,6 +178,9 @@ const BRAND = {
     'footer': 'Работает прямо в браузере: распознавание речи и монтаж идут на твоём устройстве, нарезки хранятся у тебя',
   },
   en: {
+    'opt.speed': 'Recognition', 'speed.acc': 'Accurate', 'speed.fast': 'Fast', 'opt.quality': 'Quality', 'q.720': '720p, faster', 'dev.gpu': 'video card', 'dev.cpu': 'processor',
+    'len.custom': 'Custom', 'len.range': 'From and to, seconds', 'opt.font': 'Font', 'sub.sample': 'This is how your captions will look',
+    'opt.frame': 'Framing', 'frame.fit': 'Whole frame + blurred background', 'frame.fill': 'Crop to centre',
     'nav.how': 'How it works', 'hero.h1a': 'Drain the filler.', 'hero.h1b': 'Keep the juice',
     'hero.p': 'Drop in a stream, podcast or lesson. SOK cuts the pauses and boring parts and turns the best into vertical shorts with captions and a headline',
     'hero.cta': 'Squeeze a video', 'hero.more': 'How it works',
@@ -195,6 +201,9 @@ const BRAND = {
     'footer': 'Runs in your browser: speech recognition and editing happen on your device, cuts are stored with you',
   },
   es: {
+    'opt.speed': 'Reconocimiento', 'speed.acc': 'Preciso', 'speed.fast': 'Rápido', 'opt.quality': 'Calidad', 'q.720': '720p, más rápido', 'dev.gpu': 'tarjeta gráfica', 'dev.cpu': 'procesador',
+    'len.custom': 'Personalizada', 'len.range': 'De y hasta, segundos', 'opt.font': 'Fuente', 'sub.sample': 'Así se verán tus subtítulos',
+    'opt.frame': 'Encuadre', 'frame.fit': 'Todo el plano + fondo difuminado', 'frame.fill': 'Recortar al centro',
     'nav.how': 'Cómo funciona', 'hero.h1a': 'Fuera el relleno.', 'hero.h1b': 'Queda el jugo',
     'hero.p': 'Sube un directo, pódcast o clase. SOK quita las pausas y las partes aburridas y convierte lo mejor en shorts verticales con subtítulos y titular',
     'hero.cta': 'Exprimir vídeo', 'hero.more': 'Cómo funciona',
@@ -215,6 +224,9 @@ const BRAND = {
     'footer': 'Funciona en tu navegador: la voz y el montaje se procesan en tu dispositivo y los cortes se guardan contigo',
   },
   pt: {
+    'opt.speed': 'Reconhecimento', 'speed.acc': 'Preciso', 'speed.fast': 'Rápido', 'opt.quality': 'Qualidade', 'q.720': '720p, mais rápido', 'dev.gpu': 'placa de vídeo', 'dev.cpu': 'processador',
+    'len.custom': 'Personalizada', 'len.range': 'De e até, segundos', 'opt.font': 'Fonte', 'sub.sample': 'É assim que suas legendas vão ficar',
+    'opt.frame': 'Enquadramento', 'frame.fit': 'Quadro inteiro + fundo desfocado', 'frame.fill': 'Cortar no centro',
     'nav.how': 'Como funciona', 'hero.h1a': 'Fora a enrolação.', 'hero.h1b': 'Fica o suco',
     'hero.p': 'Envie uma live, podcast ou aula. O SOK corta pausas e partes chatas e transforma o melhor em shorts verticais com legendas e título',
     'hero.cta': 'Espremer vídeo', 'hero.more': 'Como funciona',
@@ -235,6 +247,9 @@ const BRAND = {
     'footer': 'Roda no seu navegador: fala e edição são processadas no seu aparelho e os cortes ficam com você',
   },
   de: {
+    'opt.speed': 'Erkennung', 'speed.acc': 'Genau', 'speed.fast': 'Schnell', 'opt.quality': 'Qualität', 'q.720': '720p, schneller', 'dev.gpu': 'Grafikkarte', 'dev.cpu': 'Prozessor',
+    'len.custom': 'Eigene', 'len.range': 'Von und bis, Sekunden', 'opt.font': 'Schrift', 'sub.sample': 'So sehen deine Untertitel aus',
+    'opt.frame': 'Bildausschnitt', 'frame.fit': 'Ganzes Bild + unscharfer Hintergrund', 'frame.fill': 'Mittig zuschneiden',
     'nav.how': 'So geht’s', 'hero.h1a': 'Raus mit dem Leerlauf.', 'hero.h1b': 'Der Saft bleibt',
     'hero.p': 'Lade einen Stream, Podcast oder Kurs hoch. SOK schneidet Pausen und Langweiliges raus und macht aus dem Besten vertikale Shorts mit Untertiteln und Titel',
     'hero.cta': 'Video auspressen', 'hero.more': 'So funktioniert es',
@@ -255,6 +270,9 @@ const BRAND = {
     'footer': 'Läuft im Browser: Spracherkennung und Schnitt passieren auf deinem Gerät, die Clips bleiben bei dir',
   },
   fr: {
+    'opt.speed': 'Reconnaissance', 'speed.acc': 'Précise', 'speed.fast': 'Rapide', 'opt.quality': 'Qualité', 'q.720': '720p, plus rapide', 'dev.gpu': 'carte graphique', 'dev.cpu': 'processeur',
+    'len.custom': 'Personnalisée', 'len.range': 'De et à, secondes', 'opt.font': 'Police', 'sub.sample': 'Voilà à quoi ressembleront tes sous-titres',
+    'opt.frame': 'Cadrage', 'frame.fit': 'Image entière + fond flou', 'frame.fill': 'Recadrer au centre',
     'nav.how': 'Comment ça marche', 'hero.h1a': 'On enlève le blabla.', 'hero.h1b': 'On garde le jus',
     'hero.p': 'Dépose un live, un podcast ou un cours. SOK coupe les pauses et les passages ennuyeux et transforme le meilleur en shorts verticaux avec sous-titres et titre',
     'hero.cta': 'Presser une vidéo', 'hero.more': 'Comment ça marche',

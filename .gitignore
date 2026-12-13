@@ -1,5 +1,5 @@
 node_modules/
 designs/
-test-*.mp4
+test-*
 package-lock.json
 .claude/

@@ -68,15 +68,53 @@ h1 .hl { color: var(--juice); }
 
 /* The press: a long recording (track) loses its grey filler; the juice becomes phones. */
 .press { position: relative; display: grid; gap: 20px; }
-.track-card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; box-shadow: 0 1px 2px rgba(29, 27, 24, .04), 0 12px 32px rgba(29, 27, 24, .06); }
-.track-head, .track-foot { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-2); font-weight: 600; }
-.track-foot { margin-top: 12px; color: var(--juice-ink); }
-.track { display: flex; gap: 3px; height: 44px; margin-top: 12px; }
-.track i { flex: var(--g) 1 0; border-radius: 6px; position: relative; overflow: hidden; transition: flex-grow .9s var(--ease), opacity .6s, margin .9s var(--ease); }
-.track .w { background: repeating-linear-gradient(-45deg, var(--hatch-a) 0 6px, var(--hatch-b) 6px 12px); }
-.track .w b { position: absolute; inset: 0; display: grid; place-items: center; font: 600 11px var(--body); color: var(--ink-3); white-space: nowrap; }
-.track .j { background: var(--c); }
-.pressed .track .w { flex-grow: 0; opacity: 0; margin: 0 -1.5px; }
+/* Film-still card: a wide dark frame that reads as a movie, with a semi-transparent
+   timeline on top. Coloured segments are labelled so the metaphor is clear at a glance. */
+.filmcard { position: relative; margin: 0; border-radius: 18px; overflow: hidden; aspect-ratio: 16 / 9;
+  background: #0d0b09; box-shadow: 0 1px 2px rgba(29, 27, 24, .08), 0 20px 44px rgba(29, 27, 24, .18); border: 1px solid var(--line); }
+.filmart { position: absolute; inset: 0; }
+.filmart .still {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(60% 60% at 30% 40%, rgba(255, 180, 120, .35), transparent 70%),
+    radial-gradient(70% 70% at 80% 70%, rgba(80, 140, 200, .28), transparent 70%),
+    radial-gradient(40% 40% at 55% 30%, rgba(255, 90, 40, .35), transparent 70%),
+    linear-gradient(135deg, #1b1612 0%, #262017 60%, #0e0b08 100%);
+}
+.filmart .grain {
+  position: absolute; inset: 0; opacity: .25; mix-blend-mode: overlay;
+  background-image: radial-gradient(rgba(255,255,255,.4) 1px, transparent 1px);
+  background-size: 3px 3px;
+}
+.filmart .playhead {
+  position: absolute; left: 32%; top: 60%; bottom: 20%; width: 2px; background: rgba(255,255,255,.75);
+  box-shadow: 0 0 10px rgba(255,255,255,.4);
+}
+.timeline-overlay {
+  position: absolute; left: 14px; right: 14px; bottom: 14px;
+  background: rgba(13, 11, 9, .55); backdrop-filter: blur(10px) saturate(1.2); -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  border: 1px solid rgba(255,255,255,.08); border-radius: 12px; padding: 10px 12px; color: #f3eee6;
+}
+.tl-head { display: flex; justify-content: space-between; font: 600 12px var(--body); opacity: .85; margin-bottom: 8px; }
+.tl-bar { display: flex; gap: 2px; height: 32px; }
+.tl-bar .seg { flex: var(--g) 1 0; border-radius: 6px; position: relative; overflow: hidden; display: grid; place-items: center;
+  font: 600 10px var(--body); color: rgba(255,255,255,.92); text-shadow: 0 1px 1px rgba(0,0,0,.35); white-space: nowrap; }
+.tl-bar .seg b { font-weight: 700; letter-spacing: .02em; }
+/* Water = removed (hatched grey). Keep = coloured by kind. */
+.tl-bar .water { background: repeating-linear-gradient(-45deg, rgba(255,255,255,.08) 0 6px, rgba(255,255,255,.02) 6px 12px); color: rgba(255,255,255,.55); }
+.tl-bar .hook  { background: linear-gradient(180deg, #ff6b2c, #ff8a57); }
+.tl-bar .fact  { background: linear-gradient(180deg, #f7b500, #ffd166); color: #2a1c00; text-shadow: 0 1px 1px rgba(255,255,255,.3); }
+.tl-bar .story { background: linear-gradient(180deg, #c84b96, #ff5d8f); }
+.tl-bar .joke  { background: linear-gradient(180deg, #8bd62a, #c6f36a); color: #1a2a00; text-shadow: 0 1px 1px rgba(255,255,255,.3); }
+.tl-bar .chat  { background: linear-gradient(180deg, #3b2f2a, #574842); color: rgba(255,255,255,.65); }
+.tl-legend { display: flex; gap: 14px; margin-top: 8px; font: 500 11px var(--body); opacity: .82; }
+.tl-legend i.dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.tl-legend .dot.water { background: repeating-linear-gradient(-45deg, rgba(255,255,255,.4) 0 3px, rgba(255,255,255,.1) 3px 6px); }
+.tl-legend .dot.keep  { background: linear-gradient(135deg, #ff6b2c, #ffd166 60%, #c84b96); }
+
+/* The "press" moment: water segments visibly squeeze away, phones rise. */
+.pressed .tl-bar .water { flex-grow: 0.3; opacity: .35; }
+.pressed .tl-bar .seg:not(.water) { transform: scaleY(1.08); box-shadow: 0 0 0 1px rgba(255,255,255,.25) inset; }
 .glasses { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding: 0 8%; }
 .ph { aspect-ratio: 9 / 16; border-radius: 18px; background: var(--c); position: relative; overflow: hidden; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 16px 32px -12px rgba(29, 27, 24, .25); opacity: 0; transform: translateY(16px); transition: opacity .6s var(--ease), transform .6s var(--ease); }
 .ph::before { content: ''; position: absolute; inset: 40% 18% 0; border-radius: 50% 50% 0 0; background: rgba(29, 27, 24, .14); }

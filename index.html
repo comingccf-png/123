@@ -43,21 +43,34 @@
 
   <!-- The product in one picture: a long recording loses its filler and becomes shorts. -->
   <div class="press" aria-hidden="true">
-    <div class="track-card">
-      <div class="track-head"><span>podcast_ep12.mp4</span><span class="mono">1:04:12</span></div>
-      <div class="track">
-        <i class="w" style="--g:9"><b data-i18n="vis.pause">пауза</b></i>
-        <i class="j" style="--g:7;--c:var(--orange)"></i>
-        <i class="w" style="--g:12"><b data-i18n="vis.um">э-э-э</b></i>
-        <i class="j" style="--g:5;--c:var(--pink)"></i>
-        <i class="w" style="--g:14"><b data-i18n="vis.chat">о погоде</b></i>
-        <i class="j" style="--g:8;--c:var(--lime)"></i>
-        <i class="w" style="--g:10"><b data-i18n="vis.pause">пауза</b></i>
-        <i class="j" style="--g:6;--c:var(--berry)"></i>
-        <i class="w" style="--g:8"></i>
+    <!-- A "film still" card: big video thumbnail at the back, a semi-transparent timeline
+         sitting on top of it, colour-coded by what each piece actually is, and the three
+         shorts that come out of it below. The metaphor "pour in a long video, pick out juice". -->
+    <figure class="filmcard">
+      <div class="filmart" aria-hidden="true">
+        <div class="still"></div>
+        <div class="grain"></div>
+        <div class="playhead"></div>
       </div>
-      <div class="track-foot"><span class="mono" data-i18n="vis.left">осталось 18 минут сока</span></div>
-    </div>
+      <figcaption class="timeline-overlay">
+        <div class="tl-head"><span data-i18n="vis.tagline">Что SOK слышит в часе видео</span><span class="mono">1:04:12</span></div>
+        <div class="tl-bar">
+          <i class="seg water" style="--g:9"><b data-i18n="vis.pause">пауза</b></i>
+          <i class="seg hook"  style="--g:7"><b data-i18n="vis.hook">хук</b></i>
+          <i class="seg chat"  style="--g:14"><b data-i18n="vis.chat">болтовня</b></i>
+          <i class="seg fact"  style="--g:8"><b data-i18n="vis.fact">факт</b></i>
+          <i class="seg water" style="--g:12"><b data-i18n="vis.music">музыка</b></i>
+          <i class="seg story" style="--g:11"><b data-i18n="vis.story">история</b></i>
+          <i class="seg water" style="--g:7"><b data-i18n="vis.um">э-э-э</b></i>
+          <i class="seg joke"  style="--g:6"><b data-i18n="vis.joke">шутка</b></i>
+          <i class="seg water" style="--g:9"><b data-i18n="vis.chat">болтовня</b></i>
+        </div>
+        <div class="tl-legend">
+          <span><i class="dot water"></i><span data-i18n="vis.cut">вырежем</span></span>
+          <span><i class="dot keep"></i><span data-i18n="vis.keep">оставим</span></span>
+        </div>
+      </figcaption>
+    </figure>
     <div class="glasses">
       <div class="ph" style="--c:var(--orange)"><em data-i18n="vis.h1">Никто не знает про это</em><b data-i18n="ph.1">СЕКРЕТ</b><span class="mono">0:34</span></div>
       <div class="ph" style="--c:var(--pink)"><em data-i18n="vis.h2">Вот куда уходят деньги</em><b data-i18n="ph.3">ДЕНЬГИ</b><span class="mono">0:41</span></div>

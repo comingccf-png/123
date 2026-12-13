@@ -520,6 +520,22 @@ $('openProfile').onclick = () => {
 $('closeProfile').onclick = () => { $('profile').hidden = true; document.body.classList.remove('in-profile'); };
 renderProfile();
 
+// Welcome banner when a visitor comes from a marketplace listing (?src=playerok, ?src=funpay, ?src=vk, ...).
+(() => {
+  try {
+    const src = new URLSearchParams(location.search).get('src');
+    if (!src) return;
+    localStorage.setItem('SOK_SRC', src);
+    const name = { playerok: 'Playerok', funpay: 'FunPay', vk: 'ВКонтакте', tg: 'Telegram' }[src] || src;
+    const el = document.createElement('div');
+    el.setAttribute('role', 'status');
+    el.style.cssText = 'position:fixed;z-index:50;left:50%;top:14px;transform:translateX(-50%);background:var(--juice);color:#fff;padding:10px 16px;border-radius:999px;font:600 13px var(--body);box-shadow:0 10px 24px -8px rgba(29,27,24,.35);display:flex;align-items:center;gap:10px;max-width:92vw';
+    el.innerHTML = `✓ Привет с ${name}! Доступ открыт, можно жать «Выжать видео». <button aria-label="Закрыть" style="background:none;border:0;color:#fff;cursor:pointer;font-size:18px;line-height:1;padding:0 2px">×</button>`;
+    el.querySelector('button').onclick = () => el.remove();
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 9000);
+  } catch {}
+})();
 // Hero: the filler drains out of the track once, then the shorts appear.
 const press = document.querySelector('.press');
 if (press) setTimeout(() => press.classList.add('pressed'), 500);

@@ -2,7 +2,7 @@
 const D = {
   ru: {
     'nav.profile': 'Мои нарезки', 'nav.signin': 'Войти',
-    'hero.h1a': 'Из одного видео', 'hero.h1b': '10 шортсов',
+    'free.badge': '100% бесплатно — без карты, без регистрации, без лимитов',
     'hero.p': 'Кидаешь стрим или подкаст, сайт выкидывает паузы и скучные куски, а лучшее режет в вертикальные ролики с субтитрами',
     'hero.cta': 'Загрузить видео →', 'hero.hint': 'Бесплатно, без регистрации. Видео не уходит в интернет: всё делает твой браузер',
     'ph.1': 'СЕКРЕТ', 'ph.2': 'НИКТО', 'ph.3': 'ДЕНЬГИ', 'ph.4': 'ПОЧЕМУ', 'ph.5': 'ОШИБКА',
@@ -27,6 +27,7 @@ const D = {
   },
   en: {
     'nav.profile': 'My cuts', 'nav.signin': 'Sign in',
+    'free.badge': '100% free — no card, no sign-up, no limits',
     'hero.h1a': 'One video', 'hero.h1b': '10 shorts',
     'hero.p': 'Drop a stream or podcast. The site throws out pauses and boring parts and cuts the best into vertical clips with captions',
     'hero.cta': 'Upload video →', 'hero.hint': 'Free, no sign-up. Your video never leaves your device: the browser does all the work',
@@ -52,6 +53,7 @@ const D = {
   },
   es: {
     'nav.profile': 'Mis cortes', 'nav.signin': 'Entrar',
+    'free.badge': '100% gratis — sin tarjeta, sin registro, sin límites',
     'hero.h1a': 'De un vídeo', 'hero.h1b': '10 shorts',
     'hero.p': 'Sube un directo o un pódcast. La web elimina pausas y partes aburridas y corta lo mejor en clips verticales con subtítulos',
     'hero.cta': 'Subir vídeo →', 'hero.hint': 'Gratis, sin registro. Tu vídeo no sale de tu dispositivo: todo lo hace el navegador',
@@ -77,6 +79,7 @@ const D = {
   },
   pt: {
     'nav.profile': 'Meus cortes', 'nav.signin': 'Entrar',
+    'free.badge': '100% grátis — sem cartão, sem cadastro, sem limites',
     'hero.h1a': 'De um vídeo', 'hero.h1b': '10 shorts',
     'hero.p': 'Envie uma live ou podcast. O site remove pausas e partes chatas e corta o melhor em clipes verticais com legendas',
     'hero.cta': 'Enviar vídeo →', 'hero.hint': 'Grátis, sem cadastro. Seu vídeo não sai do seu aparelho: o navegador faz tudo',
@@ -102,6 +105,7 @@ const D = {
   },
   de: {
     'nav.profile': 'Meine Clips', 'nav.signin': 'Anmelden',
+    'free.badge': '100% kostenlos — ohne Karte, ohne Anmeldung, ohne Limit',
     'hero.h1a': 'Aus einem Video', 'hero.h1b': '10 Shorts',
     'hero.p': 'Lade einen Stream oder Podcast hoch. Die Seite wirft Pausen und Langweiliges raus und schneidet das Beste in Hochkant-Clips mit Untertiteln',
     'hero.cta': 'Video hochladen →', 'hero.hint': 'Kostenlos, ohne Anmeldung. Dein Video verlässt dein Gerät nicht: alles macht der Browser',
@@ -127,6 +131,7 @@ const D = {
   },
   fr: {
     'nav.profile': 'Mes montages', 'nav.signin': 'Connexion',
+    'free.badge': '100% gratuit — sans carte, sans inscription, sans limite',
     'hero.h1a': 'D’une vidéo', 'hero.h1b': '10 shorts',
     'hero.p': 'Dépose un live ou un podcast. Le site supprime les pauses et les passages ennuyeux et coupe le meilleur en clips verticaux sous-titrés',
     'hero.cta': 'Importer une vidéo →', 'hero.hint': 'Gratuit, sans inscription. Ta vidéo ne quitte pas ton appareil : le navigateur fait tout',

@@ -34,7 +34,7 @@ export const SUB_STYLES = {
   pop: 'Крупные с прыжком',
 };
 
-export function toAss(words, width, height, style = 'classic') {
+export function toAss(words, width, height, style = 'classic', title = '') {
   const small = Math.min(width, height);
   const size = Math.round((height > width ? height * 0.055 : small * 0.075) * (style === 'pop' ? 1.25 : 1));
   const outline = Math.max(2, Math.round(size / 16));
@@ -50,6 +50,7 @@ WrapStyle: 2
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: H,DejaVu Sans,${Math.round(size * 0.62)},&H00141414,&H00141414,&H00FFFFFF,&H00FFFFFF,-1,0,0,0,100,100,0,0,3,${Math.round(size / 3)},0,8,60,60,${Math.round(height * 0.14)}
 Style: W,DejaVu Sans,${size},${primary},${white},${style === 'box' ? back : black},${back},-1,0,0,0,100,100,0,0,${border},${style === 'box' ? Math.round(size / 4) : outline},${style === 'pop' ? 3 : 0},5,20,20,0
 
 [Events]
@@ -81,6 +82,13 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
       const fx = style === 'pop' ? '\\fscx80\\fscy80\\t(0,90,\\fscx108\\fscy108)\\t(90,160,\\fscx100\\fscy100)' : '';
       return `Dialogue: 0,${t(w.start)},${t(endOf(i))},W,,0,0,0,,{\\pos(${x},${y})${fx}}${clean(w)}`;
     });
+  }
+  if (title && style !== 'none') {
+    // Hook headline: dark text on a white plate near the top for the first 3 seconds, wrapped to 2 lines.
+    const words2 = title.replace(/[{}\\]/g, '').split(' ');
+    const mid = Math.ceil(words2.length / 2);
+    const txt = words2.length > 3 ? words2.slice(0, mid).join(' ') + '\\N' + words2.slice(mid).join(' ') : title;
+    lines.unshift(`Dialogue: 1,${t(0)},${t(3)},H,,0,0,0,,{\\fad(120,200)}${txt}`);
   }
   return head + lines.join('\n') + '\n';
 }

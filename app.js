@@ -155,9 +155,7 @@ async function audio(ff, seg) {
 const STEPS = { audio: [0, 0.03], asr: [0.03, 0.4], pick: [0.4, 0.42], build: [0.42, 1] };
 let phase = null, buildSlice = [0, 1];
 let est = 60, real = 0, shown = 0, t0 = 0, last = 0, timer = null, finishing = false;
-const REEL = 24;
 function resetProgress() {
-  $('reel').innerHTML = '<i></i>'.repeat(REEL);
   real = 0; shown = 0; finishing = false; t0 = last = performance.now();
   est = Math.max(20, (video.duration || 60) * 1.2); // first guess of the total time, seconds
   $('pct').textContent = '0';
@@ -191,10 +189,7 @@ function stepNumber() {
   $('pct').textContent = String(Math.floor(shown));
   drawReel(shown);
 }
-function drawReel(v) {
-  const on = Math.floor(v / 100 * REEL);
-  [...$('reel').children].forEach((el, i) => { el.classList.toggle('on', i < on); el.classList.toggle('next', i === on); });
-}
+function drawReel(v) { $('glass').style.setProperty('--f', v.toFixed(1)); }
 
 let mode = 'shorts';
 function refreshModeTexts() { $('findMoments').textContent = T(mode === 'shorts' ? 'btn.shorts' : 'btn.video'); }
@@ -278,7 +273,7 @@ async function renderShort(ff, input, plan, onFrac = () => {}, vert = vertical()
     const w = vert ? 1080 : video.videoWidth - (video.videoWidth % 2);
     const h = vert ? 1920 : video.videoHeight - (video.videoHeight % 2);
     await ensureFont(ff);
-    await ff.writeFile('subs.ass', new TextEncoder().encode(toAss(plan.words, w, h, $('subStyle').value)));
+    await ff.writeFile('subs.ass', new TextEncoder().encode(toAss(plan.words, w, h, $('subStyle').value, vert && $('hook').checked ? plan.hook : '')));
     vf = 'subtitles=subs.ass:fontsdir=/fonts';
   }
   await ff.exec([...args, '-vf', vf, '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '23', '-c:a', 'aac', '-b:a', '128k',
@@ -296,13 +291,28 @@ function addResult(i, plan, data, vert = true) {
   const li = document.createElement('li');
   li.innerHTML = `<video src="${url}" controls playsinline preload="metadata"></video>
     <div><span class="n">${vert ? `${T('short')} ${i + 1} · ${Math.round(plan.length)} ${T('sec')}` : `${fmt(plan.length)} ${T('instead')} ${fmt(video.duration)}`}</span>
-    <span class="txt"></span></div>
-    <a class="btn" href="${url}" download="${vert ? `short-${i + 1}` : 'video-clean'}.mp4">${T('res.dl')}</a>`;
+    <span class="hook"></span><span class="txt"></span></div>
+    <div class="two"><a class="btn" href="${url}" download="${vert ? `sok-short-${i + 1}` : 'sok-video'}.mp4">${T('res.dl')}</a><button class="copy">${T('res.copy')}</button></div>`;
+  li.querySelector('.hook').textContent = vert ? plan.hook || '' : '';
   li.querySelector('.txt').textContent = plan.text;
+  li.querySelector('.copy').onclick = async (e) => {
+    await navigator.clipboard.writeText(postText(plan)).catch(() => {});
+    e.target.textContent = T('res.copied'); setTimeout(() => (e.target.textContent = T('res.copy')), 1500);
+  };
   ol.appendChild(li);
   saveCut(data, { name: (file?.name || 'video').replace(/\.[^.]+$/, ''), kind: vert ? 'short' : 'video', length: plan.length, text: plan.text.slice(0, 200) })
     .then((saved) => { if (!saved) $('pstep').textContent = T('prof.full'); renderProfile(); });
   $('results').hidden = false;
+}
+
+// Ready-to-paste post: the hook as a title, a short teaser, hashtags from the most frequent long words.
+function postText(plan) {
+  const words = plan.text.toLowerCase().match(/[\p{L}]{6,}/gu) || [];
+  const freq = {};
+  for (const w of words) freq[w] = (freq[w] || 0) + 1;
+  const tags = Object.entries(freq).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([w]) => '#' + w);
+  const teaser = plan.text.split(/(?<=[.!?…])\s+/).slice(0, 2).join(' ').slice(0, 220);
+  return `${(plan.hook || '').replace(/…$/, '')}\n\n${teaser}\n\n#shorts ${tags.join(' ')}`.trim();
 }
 
 $('saveAll').onclick = async () => {
@@ -340,3 +350,10 @@ $('openProfile').onclick = () => {
 };
 $('closeProfile').onclick = () => { $('profile').hidden = true; document.body.classList.remove('in-profile'); };
 renderProfile();
+
+// Hero: the filler drains out of the track once, then the shorts appear.
+const press = document.querySelector('.press');
+if (press) setTimeout(() => press.classList.add('pressed'), 500);
+
+// Installable app + faster repeat visits.
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('./sw.js').catch(() => {});

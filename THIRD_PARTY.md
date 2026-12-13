@@ -6,3 +6,4 @@
 - ONNX Runtime Web (`vendor/ort`, MIT): https://github.com/microsoft/onnxruntime
 - Whisper model `onnx-community/whisper-base_timestamped` (MIT, OpenAI Whisper), downloaded at runtime from Hugging Face
 - DejaVu fonts (`vendor/fonts`, free license, see vendor/fonts/LICENSE): https://dejavu-fonts.github.io
+- Unbounded and Manrope fonts (`vendor/fonts/web`, SIL OFL 1.1, see vendor/fonts/web/OFL.txt) via Fontsource

@@ -101,7 +101,12 @@ function assemble(grp, words) {
     offset += r.e - r.s;
   }
   const score = grp.reduce((n, p) => n + p.score, 0) / grp.length;
-  return { runs: merged, words: out, length: offset, score, text: grp.map((p) => p.ws.map((w) => w.text).join(' ')).join(' ') };
+  // Hook = the strongest phrase of the short, shortened to a headline (max ~7 words).
+  const best = grp.reduce((a, b) => (b.score > a.score ? b : a));
+  let hook = best.ws.map((w) => w.text).join(' ').replace(/\s+/g, ' ').trim();
+  const hw = hook.split(' ');
+  if (hw.length > 7) hook = hw.slice(0, 7).join(' ') + '…';
+  return { runs: merged, words: out, length: offset, score, hook, text: grp.map((p) => p.ws.map((w) => w.text).join(' ')).join(' ') };
 }
 
 // "Video without filler": one video in the original format. strength 'pauses' keeps every phrase and only

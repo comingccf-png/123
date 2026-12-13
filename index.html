@@ -3,14 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Нарезка — шортсы из длинных видео за один клик</title>
-<meta name="description" content="Бесплатная автонарезка: длинное видео превращается в шортсы с субтитрами или в видео без пауз. Всё работает в браузере">
+<title>SOK — убираем воду, оставляем сок</title>
+<meta name="description" content="SOK бесплатно режет длинные видео в шортсы с субтитрами или убирает из них паузы и скучные куски. Без регистрации и водяных знаков, всё работает в браузере">
+<meta name="theme-color" content="#f5f0e8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="vendor/fonts/web/unbounded-cyrillic-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <nav class="nav">
-  <a class="logo" href="./">нарезка<span>.</span></a>
+  <a class="logo" href="./" aria-label="SOK"><svg class="drop-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c3.6 4.4 6.5 8 6.5 11.6A6.5 6.5 0 0 1 5.5 14.1C5.5 10.5 8.4 6.9 12 2.5Z"/></svg>sok</a>
   <div class="nav-r">
+    <a class="nav-link" href="#how" data-i18n="nav.how">Как работает</a>
     <button id="openProfile" class="pill-btn"><span data-i18n="nav.profile">Мои нарезки</span> <i id="usage" class="usage"></i></button>
     <button id="signIn" class="pill-btn" hidden data-i18n="nav.signin">Войти</button>
     <select id="uiLang" class="pill-sel" aria-label="Language">
@@ -21,30 +26,68 @@
 </nav>
 
 <header class="hero">
-  <h1><span data-i18n="hero.h1a">Из одного видео</span><br><span class="hl" data-i18n="hero.h1b">10 шортсов</span></h1>
-  <p data-i18n="hero.p">Кидаешь стрим или подкаст, сайт выкидывает паузы и скучные куски, а лучшее режет в вертикальные ролики с субтитрами</p>
-  <label class="cta" for="file" data-i18n="hero.cta">Загрузить видео →</label>
-  <span class="hint" data-i18n="hero.hint">Бесплатно, без регистрации. Видео не уходит в интернет: всё делает твой браузер</span>
+  <div class="hero-text">
+    <h1><span data-i18n="hero.h1a">Убираем воду.</span> <span class="hl" data-i18n="hero.h1b">Оставляем сок</span></h1>
+    <p data-i18n="hero.p">Загрузи стрим, подкаст или урок. SOK вырежет паузы и скучные куски, а лучшее соберёт в вертикальные шортсы с субтитрами и заголовком</p>
+    <div class="hero-act">
+      <label class="cta" for="file"><span data-i18n="hero.cta">Выжать видео</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></label>
+      <a class="ghost" href="#how" data-i18n="hero.more">Как это работает</a>
+    </div>
+    <ul class="facts">
+      <li data-i18n="fact.1">Бесплатно</li><li data-i18n="fact.2">Без водяного знака</li><li data-i18n="fact.3">Видео не уходит в интернет</li>
+    </ul>
+  </div>
+
+  <!-- The product in one picture: a long recording loses its filler and becomes shorts. -->
+  <div class="press" aria-hidden="true">
+    <div class="track-card">
+      <div class="track-head"><span>podcast_ep12.mp4</span><span class="mono">1:04:12</span></div>
+      <div class="track">
+        <i class="w" style="--g:9"><b data-i18n="vis.pause">пауза</b></i>
+        <i class="j" style="--g:7;--c:var(--orange)"></i>
+        <i class="w" style="--g:12"><b data-i18n="vis.um">э-э-э</b></i>
+        <i class="j" style="--g:5;--c:var(--pink)"></i>
+        <i class="w" style="--g:14"><b data-i18n="vis.chat">о погоде</b></i>
+        <i class="j" style="--g:8;--c:var(--lime)"></i>
+        <i class="w" style="--g:10"><b data-i18n="vis.pause">пауза</b></i>
+        <i class="j" style="--g:6;--c:var(--berry)"></i>
+        <i class="w" style="--g:8"></i>
+      </div>
+      <div class="track-foot"><span class="mono" data-i18n="vis.left">осталось 18 минут сока</span></div>
+    </div>
+    <div class="glasses">
+      <div class="ph" style="--c:var(--orange)"><em data-i18n="vis.h1">Никто не знает про это</em><b data-i18n="ph.1">СЕКРЕТ</b><span class="mono">0:34</span></div>
+      <div class="ph" style="--c:var(--pink)"><em data-i18n="vis.h2">Вот куда уходят деньги</em><b data-i18n="ph.3">ДЕНЬГИ</b><span class="mono">0:41</span></div>
+      <div class="ph" style="--c:var(--lime)"><em data-i18n="vis.h3">Главная ошибка новичков</em><b data-i18n="ph.5">ОШИБКА</b><span class="mono">0:29</span></div>
+    </div>
+  </div>
 </header>
-<div class="phones" aria-hidden="true">
-  <div class="ph" style="--c:#ff2e63"><i>0:34</i><b data-i18n="ph.1">СЕКРЕТ</b></div>
-  <div class="ph" style="--c:#c8ff00"><i>0:41</i><b data-i18n="ph.2">НИКТО</b></div>
-  <div class="ph" style="--c:#00d1ff"><i>0:29</i><b data-i18n="ph.3">ДЕНЬГИ</b></div>
-  <div class="ph" style="--c:#ffb800"><i>0:47</i><b data-i18n="ph.4">ПОЧЕМУ</b></div>
-  <div class="ph" style="--c:#9b5cff"><i>0:38</i><b data-i18n="ph.5">ОШИБКА</b></div>
-</div>
 
 <main>
   <label class="drop" id="drop">
     <input type="file" id="file" accept="video/*" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
     <strong data-i18n="drop.t">Перетащи видео сюда</strong>
     <span data-i18n="drop.s">MP4, MOV или WebM, лучше до 30 минут</span>
   </label>
 
-  <section class="how">
-    <div><em>1</em><strong data-i18n="how.1t">Загрузи</strong><span data-i18n="how.1s">любое длинное видео с речью</span></div>
-    <div><em>2</em><strong data-i18n="how.2t">Жми «Нарезать»</strong><span data-i18n="how.2s">паузы и скучные фразы уйдут сами</span></div>
-    <div><em>3</em><strong data-i18n="how.3t">Скачай</strong><span data-i18n="how.3s">шортсы с субтитрами или видео без воды</span></div>
+  <section class="how" id="how">
+    <h2 data-i18n="how.h">Три шага от записи до шортсов</h2>
+    <ol>
+      <li><span class="mono">01</span><strong data-i18n="how.1t">Загрузи</strong><p data-i18n="how.1s">Любое длинное видео с речью: стрим, подкаст, интервью, урок</p></li>
+      <li><span class="mono">02</span><strong data-i18n="how.2t">Выжми</strong><p data-i18n="how.2s">SOK распознаёт речь, находит самые сильные фразы и выбрасывает паузы и воду</p></li>
+      <li><span class="mono">03</span><strong data-i18n="how.3t">Публикуй</strong><p data-i18n="how.3s">Готовые шортсы с субтитрами и заголовком плюс текст для поста. Или одно видео без воды</p></li>
+    </ol>
+  </section>
+
+  <section class="who">
+    <h2 data-i18n="who.h">Кому пригодится</h2>
+    <div class="who-grid">
+      <article style="--c:var(--orange)"><strong data-i18n="who.1t">Подкастерам</strong><p data-i18n="who.1s">Час разговора превращается в пять роликов для продвижения выпуска</p></article>
+      <article style="--c:var(--pink)"><strong data-i18n="who.2t">Стримерам</strong><p data-i18n="who.2s">Самые громкие моменты эфира уходят в шортсы без ручного монтажа</p></article>
+      <article style="--c:var(--lime)"><strong data-i18n="who.3t">Преподавателям</strong><p data-i18n="who.3s">Урок без пауз и «э-э-э» смотрят до конца</p></article>
+      <article style="--c:var(--berry)"><strong data-i18n="who.4t">Бизнесу</strong><p data-i18n="who.4s">Вебинары и интервью становятся короткими роликами для соцсетей</p></article>
+    </div>
   </section>
 
   <section class="faq">
@@ -53,6 +96,7 @@
     <details><summary data-i18n="faq.q2">Куда уходит моё видео?</summary><p data-i18n="faq.a2">Никуда. Распознавание речи и монтаж идут прямо в браузере. Готовые нарезки хранятся у тебя на устройстве, до 10 ГБ</p></details>
     <details><summary data-i18n="faq.q3">Какие языки понимает?</summary><p data-i18n="faq.a3">Русский, английский, испанский, португальский, немецкий и французский. Язык можно определить автоматически</p></details>
     <details><summary data-i18n="faq.q4">Почему долго?</summary><p data-i18n="faq.a4">Первый раз сайт скачивает распознавание речи (около 80 МБ). Дальше скорость зависит от мощности компьютера: час видео на среднем ноутбуке — примерно 15–30 минут</p></details>
+    <details><summary data-i18n="faq.q5">Можно установить как приложение?</summary><p data-i18n="faq.a5">Да. В Chrome или Edge нажми значок установки в адресной строке. После первого запуска SOK открывается быстрее</p></details>
   </section>
 
   <section id="editor" hidden>
@@ -89,15 +133,18 @@
             <option value="karaoke" data-i18n="sub.karaoke">Караоке</option><option value="box" data-i18n="sub.box">На плашке</option>
             <option value="pop" data-i18n="sub.pop">С прыжком</option><option value="none" data-i18n="sub.none">Без субтитров</option>
           </select></label>
+        <label class="opt check" data-for="shorts"><input type="checkbox" id="hook" checked><span data-i18n="opt.hook">Заголовок в начале</span></label>
         <input type="checkbox" id="subs" checked hidden>
         <button id="findMoments" class="cta" data-i18n="btn.shorts">Нарезать шортсы</button>
       </div>
     </div>
 
     <div id="progress" class="progress" hidden>
-      <div class="pct" id="pct">0</div>
-      <div class="reel" id="reel"></div>
-      <div class="pline" id="pstep"></div>
+      <div class="glass" id="glass"><i class="juice"><svg viewBox="0 0 120 12" preserveAspectRatio="none"><path d="M0 6 Q15 0 30 6 T60 6 T90 6 T120 6 V12 H0Z"/></svg></i></div>
+      <div class="pmeta">
+        <div class="pct"><span id="pct">0</span><small>%</small></div>
+        <div class="pline" id="pstep"></div>
+      </div>
     </div>
     <div id="results" hidden>
       <div class="res-head"><strong id="resTitle"></strong><button id="saveAll" class="cta small" data-i18n="res.all">Скачать все</button></div>
@@ -143,7 +190,7 @@
   </section>
 </main>
 
-<footer data-i18n="footer">Нарезка работает прямо в браузере: распознавание речи и монтаж идут на твоём устройстве, нарезки хранятся у тебя</footer>
+<footer><span class="logo small"><svg class="drop-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c3.6 4.4 6.5 8 6.5 11.6A6.5 6.5 0 0 1 5.5 14.1C5.5 10.5 8.4 6.9 12 2.5Z"/></svg>sok</span><span data-i18n="footer">Работает прямо в браузере: распознавание речи и монтаж идут на твоём устройстве, нарезки хранятся у тебя</span></footer>
 <script type="module" src="app.js"></script>
 </body>
 </html>

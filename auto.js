@@ -97,8 +97,7 @@ export function planShorts(words, samples, rate, duration, opts = {}) {
     const sum = group.reduce((n, p) => n + p.score, 0);
     const closed = endsIdea(group[group.length - 1].ws) ? 1.2 : 0;
     const score = sum / Math.sqrt(group.length) + (hook ? 2.0 : 0) + closed;
-    const s0 = group[0].ws[0].start, e0 = group[group.length - 1].ws[group[0].ws.length - 1].end;
-    cands.push({ group, start: s0, end: srcEnd, score, len });
+    cands.push({ group, start: group[0].ws[0].start, end: srcEnd, score, len });
   }
 
   // Deduplicate overlapping candidates, keep the strongest first.

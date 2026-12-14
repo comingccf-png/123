@@ -376,3 +376,8 @@ input, select, textarea { font-size: max(16px, 1em); }
 
 /* Phones: segment labels would be cut off, the legend and the colours still explain the timeline. */
 @media (max-width: 520px) { .tl-bar .seg b { display: none; } .tl-bar { height: 26px; } }
+
+.hint { display: block; margin-top: 6px; color: var(--ink-3); font-size: 12px; line-height: 1.45; }
+.foot-links { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 10px; font-size: 13px; }
+.foot-links a { color: var(--ink-2); text-decoration: none; border-bottom: 1px solid var(--line-2); }
+.foot-links a:hover { color: var(--juice-ink); border-color: var(--juice-ink); }

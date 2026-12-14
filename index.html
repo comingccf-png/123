@@ -168,7 +168,8 @@
         <label class="opt"><span data-i18n="opt.font">Шрифт</span>
           <select id="subFont"><option value="montserrat" selected>Montserrat</option><option value="dejavu">DejaVu</option></select></label>
         <label class="opt"><span data-i18n="opt.speed">Распознавание</span>
-          <select id="speed" title="Молниеносно: ~40 МБ, любой ПК. Быстро: ~75 МБ, 4 ГБ ОЗУ. Точно: ~250 МБ, 6 ГБ ОЗУ + видеокарта. Максимум: ~400 МБ, 8 ГБ ОЗУ + видеокарта"><option value="fastest" data-i18n="speed.fastest">Молниеносно</option><option value="fast" data-i18n="speed.fast">Быстро</option><option value="accurate" selected data-i18n="speed.acc">Точно</option><option value="max" data-i18n="speed.max">Максимум</option></select></label>
+          <select id="speed" title="Молниеносно: ~40 МБ, любой ПК. Быстро: ~75 МБ, 4 ГБ ОЗУ. Точно: ~250 МБ, 6 ГБ ОЗУ + видеокарта. Максимум: ~400 МБ, 8 ГБ ОЗУ + видеокарта"><option value="fastest" data-i18n="speed.fastest">Молниеносно</option><option value="fast" data-i18n="speed.fast">Быстро</option><option value="accurate" selected data-i18n="speed.acc">Точно</option><option value="max" data-i18n="speed.max">Максимум</option></select>
+          <small class="hint" data-i18n="speed.req">Молниеносно: любой ПК. Быстро: 4 ГБ ОЗУ. Точно: 6 ГБ ОЗУ и видеокарта. Максимум: 8 ГБ ОЗУ и видеокарта с WebGPU.</small></label>
         <label class="opt"><span data-i18n="opt.quality">Качество</span>
           <select id="quality"><option value="1080" selected>1080p</option><option value="720" data-i18n="q.720">720p, быстрее</option></select></label>
         <label class="opt check" data-for="shorts"><input type="checkbox" id="hook" checked><span data-i18n="opt.hook">Заголовок в начале</span></label>
@@ -242,7 +243,7 @@
   </section>
 </main>
 
-<footer><span class="logo small"><svg class="drop-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c3.6 4.4 6.5 8 6.5 11.6A6.5 6.5 0 0 1 5.5 14.1C5.5 10.5 8.4 6.9 12 2.5Z"/></svg>sok</span><span data-i18n="footer">Работает прямо в браузере: распознавание речи и монтаж идут на твоём устройстве, нарезки хранятся у тебя</span></footer>
+<footer><span class="logo small"><svg class="drop-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c3.6 4.4 6.5 8 6.5 11.6A6.5 6.5 0 0 1 5.5 14.1C5.5 10.5 8.4 6.9 12 2.5Z"/></svg>sok</span><span data-i18n="footer">Работает прямо в браузере: распознавание речи и монтаж идут на твоём устройстве, нарезки хранятся у тебя</span><nav class="foot-links"><a href="privacy.html" data-i18n="foot.privacy">Конфиденциальность</a><a href="https://github.com/comingccf-png/123" rel="noopener">GitHub</a></nav></footer>
 <script type="module" src="app.js"></script>
 
 <!-- Own sign-in screen, shown before Google. Opens from the "Войти" button. -->

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOK — конфиденциальность / privacy</title>
+<meta name="description" content="Что SOK делает с данными: видео остаются в браузере, входа нет без вашего желания.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<style>
+  .doc { max-width: 760px; margin: 40px auto; padding: 0 20px 60px; line-height: 1.6; color: var(--ink-2); }
+  .doc h1 { font: 600 28px/1.2 var(--display); color: var(--ink); margin: 0 0 8px; }
+  .doc h2 { font: 600 19px var(--display); color: var(--ink); margin: 32px 0 10px; }
+  .doc p, .doc li { font-size: 15px; }
+  .doc ul { padding-left: 20px; }
+  .doc .note { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-size: 14px; }
+  .doc a { color: var(--juice-ink); }
+  .doc .back { display: inline-block; margin-bottom: 18px; font-size: 14px; }
+</style>
+</head>
+<body>
+<main class="doc">
+  <a class="back" href="./">← SOK</a>
+  <h1>Конфиденциальность</h1>
+  <p class="note">Это черновик описания того, как работает сайт. Он не заменяет юридическую проверку. Последнее обновление: 14 декабря 2026.</p>
+
+  <h2>1. Ваше видео не загружается на наш сервер</h2>
+  <p>Распознавание речи и нарезка выполняются в вашем браузере, на вашем компьютере или телефоне. Файл не отправляется ни нам, ни третьим сторонам.</p>
+  <p>Что загружается из сети: сами программы и модели распознавания (это файлы библиотек, их отдают публичные CDN jsDelivr и Hugging Face). Ваше видео в этих загрузках не участвует.</p>
+
+  <h2>2. Что хранится на вашем устройстве</h2>
+  <ul>
+    <li>готовые нарезки в «Моих нарезках» (хранилище браузера, до 10 ГБ). Удалить можно там же;</li>
+    <li>настройки: язык, тема, выбранная модель, длина, формат. Нужны, чтобы не выбирать заново;</li>
+    <li>отметка «визит уже учтён» на время сессии.</li>
+  </ul>
+
+  <h2>3. Вход через Google (необязательно)</h2>
+  <p>Вход нужен только для списка нарезок на других устройствах. Мы получаем от Google адрес почты, имя и ссылку на аватар, а также внутренний идентификатор аккаунта. В базе Firebase (Google) сохраняется только список ваших нарезок: название, длительность, дата и текст поста. Сами видео в облако не попадают.</p>
+
+  <h2>4. Анонимная статистика</h2>
+  <p>Мы считаем суммы по дням: сколько было визитов, загрузок, запусков и готовых нарезок, какой движок использовался и где люди закрыли страницу. Имени, почты, IP-адреса и содержимого видео в этих суммах нет. Счётчики хранятся в Firebase и в сводке, которую получает владелец сайта.</p>
+
+  <h2>5. Хостинг и технические логи</h2>
+  <p>Сайт размещён на Cloudflare Pages. Как и любой веб-сервер, Cloudflare может записывать IP-адрес и техническую информацию запроса по своей политике. Мы сами эти логи не читаем и не храним.</p>
+
+  <h2>6. Почта для уведомлений</h2>
+  <p>Если вы вводите адрес в поле «Письмо на почту», он сохраняется в браузере. Письмо отправляется только если владелец сайта подключил отправку, и только на адрес, который вы указали.</p>
+
+  <h2>7. Ваши права</h2>
+  <ul>
+    <li>удалить нарезки можно в профиле, на устройстве;</li>
+    <li>выйти из аккаунта можно кнопкой «Выйти» в профиле;</li>
+    <li>удалить аккаунт и данные из базы — напишите через GitHub: <a href="https://github.com/comingccf-png/123/issues">issues</a>.</li>
+  </ul>
+
+  <h2>8. Дети</h2>
+  <p>Сайт не предназначен для детей до 13 лет и не собирает сведения о них намеренно.</p>
+
+  <hr style="border:0;border-top:1px solid var(--line);margin:36px 0">
+
+  <h1 style="font-size:22px">Privacy (English summary)</h1>
+  <p>Your video never leaves your device: recognition and cutting run in your browser. We load only program libraries and speech models from public CDNs. Optional Google sign-in stores only your email, name, avatar ID and the metadata of your cuts (name, length, date, text). Anonymous daily totals (visits, uploads, runs, finished cuts) hold no names, emails or IP addresses. Hosting (Cloudflare Pages) may log IP addresses under its own policy. To delete your data, open an issue on <a href="https://github.com/comingccf-png/123/issues">GitHub</a>.</p>
+</main>
+</body>
+</html>

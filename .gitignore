@@ -6,3 +6,4 @@ package-lock.json
 
 vendor/core/
 vendor/ort/*.wasm
+demo/

@@ -23,7 +23,7 @@ let inName = null, allWords = null; // input written to ffmpeg once; full-video 
 
 
 // Remember the user's choices between visits so they don't re-pick everything each time.
-const PREFS_KEYS = ['speed', 'quality', 'subStyle', 'subFont', 'frameMode', 'len', 'lenMin', 'lenMax', 'count', 'lang', 'strength', 'hook', 'subs', 'emailTo'];
+const PREFS_KEYS = ['speed', 'quality', 'subStyle', 'subFont', 'frameMode', 'len', 'lenMin', 'lenMax', 'count', 'lang', 'strength', 'hook', 'subs', 'emailTo', 'faceTrack'];
 function loadPrefs() {
   try {
     const p = JSON.parse(localStorage.getItem('SOK_PREFS') || '{}');
@@ -532,7 +532,8 @@ async function renderShort(ff, input, plan, onFrac = () => {}, vert = vertical()
         cancelled: () => !!window.__cancel,
         file, plan, vert, outW: w, outH: h,
         subs: $('subs').checked, style: $('subStyle').value, font: $('subFont').value,
-        hook: vert && $('hook').checked, frameMode: $('frameMode').value, pan: pan.value / 100,
+        hook: vert && $('hook').checked, frameMode: ($('faceTrack').checked && vert) ? 'fill' : $('frameMode').value, pan: pan.value / 100,
+        faceTrack: $('faceTrack').checked && vert,
         onFrac,
       });
       if (!data || !data.length) throw new Error('empty result');

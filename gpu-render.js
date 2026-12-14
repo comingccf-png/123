@@ -149,6 +149,27 @@ function roundRect(ctx, x, y, w, h, r) {
 
 // Main render. Reads input via Mediabunny, draws composed frames on an OffscreenCanvas,
 // pushes them to a hardware H.264 encoder, muxes MP4 in memory, returns Uint8Array.
+
+// Face detector for speaker tracking. MediaPipe runs in any modern browser (loaded only when tracking is on,
+// ~9 MB once). Falls back to the browser's own FaceDetector, and to no tracking if neither works.
+const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+const FACE_MODEL = 'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite';
+async function loadFaceDetector() {
+  try {
+    const m = await import(`${MP}/vision_bundle.mjs`);
+    const vision = await m.FilesetResolver.forVisionTasks(`${MP}/wasm`);
+    const det = await m.FaceDetector.createFromOptions(vision, { baseOptions: { modelAssetPath: FACE_MODEL }, runningMode: 'IMAGE' });
+    return { detect: async (c) => (det.detect(c).detections || []).map((d) => ({ boundingBox: { x: d.boundingBox.originX, width: d.boundingBox.width } })) };
+  } catch (e) {
+    console.warn('MediaPipe unavailable, trying the browser detector', e);
+  }
+  if (typeof window.FaceDetector === 'function') {
+    const fd = new window.FaceDetector({ fastMode: true, maxDetectedFaces: 4 });
+    return { detect: (c) => fd.detect(c) };
+  }
+  return null;
+}
+
 export async function gpuRender(opts) {
   const { file, plan, vert, outW, outH, subs, style, font, hook, frameMode, pan } = opts;
   const onFrac = opts.onFrac || (() => {});
@@ -183,6 +204,9 @@ export async function gpuRender(opts) {
 
   const totalLen = plan.length;
   let runOffset = 0;
+  // Speaker tracking: uses the browser's face detector when it exists (Chrome/Edge); otherwise the pan stays.
+  const faceDetector = opts.faceTrack ? await loadFaceDetector() : null;
+  let faceX = null, frameNo = 0;
   // plan.words are timestamped assuming each run is simply glued end-to-end.
   // The real output overlaps runs by FADE, so a word in run r appears r*FADE seconds EARLIER
   // than its plan time. Shift the words once up front so the captions match the audio.
@@ -249,6 +273,7 @@ export async function gpuRender(opts) {
       let sx = 0, sy = 0, sw = srcW, sh = srcH;
       if (srcAR > outAR) {
         sw = srcH * outAR; sx = (srcW - sw) * pan;
+        if (faceX != null) sx = Math.max(0, Math.min(srcW - sw, faceX - sw / 2)); // keep the speaker's head centred
       } else {
         sh = srcW / outAR; sy = (srcH - sh) / 2;
       }
@@ -272,6 +297,16 @@ export async function gpuRender(opts) {
     let firstFrameChecked = false;
     for await (const wrap of sink.canvases(run.s, run.e)) {
       if (opts.cancelled && opts.cancelled()) throw new Error('cancelled');
+      if (faceDetector && (frameNo++ % 10 === 0)) {
+        try {
+          const faces = await faceDetector.detect(wrap.canvas);
+          if (faces.length) {
+            const big = faces.reduce((a, b) => (b.boundingBox.width > a.boundingBox.width ? b : a));
+            const cx = big.boundingBox.x + big.boundingBox.width / 2;
+            faceX = faceX == null ? cx : faceX * 0.75 + cx * 0.25;
+          }
+        } catch { /* detector failed on this frame: keep the last position */ }
+      }
       const srcT = wrap.timestamp;
       const localT = srcT - run.s;              // 0..runDur
       // Skip frames that belong to the last-FADE tail: we re-use the freeze-frame over the next run.

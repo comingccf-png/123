@@ -24,6 +24,8 @@ export async function init() {
   ]);
   app = initializeApp(c);
   auth = getAuth(app);
+  // Keep the login across visits: stored in the browser, not in cookies. Falls back silently if blocked.
+  try { const { setPersistence, browserLocalPersistence } = await import(`${SDK}/firebase-auth.js`); await setPersistence(auth, browserLocalPersistence); } catch {}
   provider = new GoogleAuthProvider();
   _api = { onAuthStateChanged, signInWithPopup, signOut, GoogleAuthProvider };
   // Firestore is optional: if the user's project has it on, metadata will sync.

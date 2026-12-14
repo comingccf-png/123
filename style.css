@@ -370,3 +370,9 @@ input, select, textarea { font-size: max(16px, 1em); }
   .filmart .still, .filmart .playhead, .tl-bar .seg, .drop.over, .juice svg { animation: none !important; }
   .cta::after { display: none; }
 }
+
+/* Header icon: stays visible on phones where the label is hidden. */
+.pill-btn .ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; flex: none; }
+
+/* Phones: segment labels would be cut off, the legend and the colours still explain the timeline. */
+@media (max-width: 520px) { .tl-bar .seg b { display: none; } .tl-bar { height: 26px; } }

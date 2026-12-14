@@ -327,3 +327,11 @@ input, select, textarea { font-size: max(16px, 1em); }
 @keyframes authRise { from { opacity: 0; transform: translateY(24px) scale(.98) } to { opacity: 1; transform: none } }
 @keyframes authFill { from { height: 0 } to { height: 78% } }
 @media (prefers-reduced-motion: reduce) { .auth-sheet, .auth-card, .auth-juice { animation: none; } .auth-juice { height: 78%; } }
+
+.acc-card { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; margin: 12px 0; }
+.acc-card p { margin: 0; flex: 1 1 220px; color: var(--ink-2); font-size: 14px; }
+.acc-card img { border-radius: 50%; }
+.acc-meta { flex: 1 1 auto; display: grid; min-width: 0; }
+.acc-meta strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acc-meta span { color: var(--ink-3); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#userChip { cursor: pointer; }

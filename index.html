@@ -224,9 +224,21 @@
       <strong data-i18n="prof.h">Мои нарезки</strong>
       <button id="closeProfile" class="btn" data-i18n="prof.close">Закрыть</button>
     </div>
+    <div class="acc-card" id="accGuest">
+      <p data-i18n="acc.guest">Войдите, чтобы нарезки были доступны на всех ваших устройствах.</p>
+      <button class="btn" id="accSignIn" data-i18n="auth.go2">Войти</button>
+    </div>
+    <div class="acc-card" id="accUser" hidden>
+      <img id="accPic" alt="" width="44" height="44">
+      <div class="acc-meta"><strong id="accName"></strong><span id="accMail" class="mono"></span></div>
+      <button class="btn" id="accSignOut" data-i18n="acc.out">Выйти</button>
+    </div>
     <div class="meter"><i id="meterBar"></i></div>
     <p class="meter-t" id="meterText"></p>
     <ol id="saved" class="moments"></ol>
+    <h3 id="cloudTitle" hidden data-i18n="acc.cloud">С других устройств</h3>
+    <p id="cloudNote" class="meter-t" hidden data-i18n="acc.cloudnote">Здесь только список. Видео хранятся на том устройстве, где сделана нарезка.</p>
+    <ol id="cloudList" class="moments" hidden></ol>
     <p id="savedEmpty" class="empty" data-i18n="prof.empty">Пока пусто. Готовые нарезки появятся здесь автоматически</p>
   </section>
 </main>

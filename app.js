@@ -65,6 +65,24 @@ $('uiLang').onchange = () => { applyI18n($('uiLang').value); $('lang').value = S
  if (typeof subPreview === 'function') subPreview(); };
 const speechLang = () => ($('lang').value === 'auto' ? null : $('lang').value);
 
+// Cloud list: metadata of cuts made on other devices (the videos themselves stay on those devices).
+async function renderCloud() {
+  const fb = window.__fb; if (!fb) return;
+  let items = [];
+  try { items = await fb.listMeta(); } catch (e) { console.warn('cloud list failed', e); return; }
+  const local = new Set((await listCuts()).map((c) => c.id));
+  const others = items.filter((m) => !local.has(m.id));
+  const ol = $('cloudList'); ol.innerHTML = '';
+  $('cloudTitle').hidden = !others.length; $('cloudNote').hidden = !others.length; ol.hidden = !others.length;
+  for (const m of others) {
+    const li = document.createElement('li');
+    li.innerHTML = '<div><span class="n"></span><span class="txt"></span></div>';
+    li.querySelector('.n').textContent = `${m.name || 'нарезка'} · ${Math.round(m.length || 0)} ${T('sec')} · ${new Date(m.savedAt || 0).toLocaleDateString()}`;
+    li.querySelector('.txt').textContent = m.text || '';
+    ol.appendChild(li);
+  }
+}
+
 // Optional Google Sign-In. The import is dynamic so the page cost is zero
 // when the user hasn't dropped a firebase-config.json into the site.
 import('./firebase-auth.js').then(async (fb) => {
@@ -75,9 +93,15 @@ import('./firebase-auth.js').then(async (fb) => {
       btn.hidden = true; chip.hidden = false;
       document.getElementById('userPic').src = user.photoURL || '';
       document.getElementById('userName').textContent = user.displayName || user.email || '';
-      renderProfile();
+      document.getElementById('accPic').src = user.photoURL || '';
+      document.getElementById('accName').textContent = user.displayName || '';
+      document.getElementById('accMail').textContent = user.email || '';
+      document.getElementById('accUser').hidden = false; document.getElementById('accGuest').hidden = true;
+      renderProfile(); renderCloud();
     } else {
       btn.hidden = !fb.isReady(); chip.hidden = true;
+      document.getElementById('accUser').hidden = true; document.getElementById('accGuest').hidden = false;
+      document.getElementById('cloudTitle').hidden = true; document.getElementById('cloudNote').hidden = true; document.getElementById('cloudList').hidden = true;
     }
   });
   const btn = document.getElementById('signIn');
@@ -96,6 +120,10 @@ import('./firebase-auth.js').then(async (fb) => {
   };
   const out = document.getElementById('signOut');
   if (out) out.onclick = () => fb.signOutUser();
+  document.getElementById('accSignOut').onclick = () => fb.signOutUser();
+  document.getElementById('accSignIn').onclick = () => { document.getElementById('authSheet').hidden = false; document.getElementById('authGo').focus(); };
+  document.getElementById('userChip').onclick = () => $('openProfile').click();
+  window.__renderCloud = renderCloud;
   window.__fb = fb;
 });
 

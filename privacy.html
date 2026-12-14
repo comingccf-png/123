@@ -9,7 +9,8 @@
 <link rel="stylesheet" href="style.css">
 <style>
   .doc { max-width: 760px; margin: 40px auto; padding: 0 20px 60px; line-height: 1.6; color: var(--ink-2); }
-  .doc h1 { font: 600 28px/1.2 var(--display); color: var(--ink); margin: 0 0 8px; }
+  .doc h1 { font: 600 28px/1.2 var(--display); color: var(--ink); margin: 0 0 8px; overflow-wrap: anywhere; }
+  @media (max-width: 480px) { .doc h1 { font-size: 22px; } }
   .doc h2 { font: 600 19px var(--display); color: var(--ink); margin: 32px 0 10px; }
   .doc p, .doc li { font-size: 15px; }
   .doc ul { padding-left: 20px; }

@@ -62,6 +62,9 @@ const SPEECH = { ru: 'russian', en: 'english', es: 'spanish', pt: 'portuguese', 
 $('lang').value = SPEECH[uiLang()] || 'auto';
 $('uiLang').onchange = () => { applyI18n($('uiLang').value); $('lang').value = SPEECH[uiLang()]; refreshModeTexts(); renderProfile();
 
+ if (typeof subPreview === 'function') subPreview(); };
+const speechLang = () => ($('lang').value === 'auto' ? null : $('lang').value);
+
 // Optional Google Sign-In. The import is dynamic so the page cost is zero
 // when the user hasn't dropped a firebase-config.json into the site.
 import('./firebase-auth.js').then(async (fb) => {
@@ -83,8 +86,7 @@ import('./firebase-auth.js').then(async (fb) => {
   if (out) out.onclick = () => fb.signOutUser();
   window.__fb = fb;
 });
- if (typeof subPreview === 'function') subPreview(); };
-const speechLang = () => ($('lang').value === 'auto' ? null : $('lang').value);
+
 
 const fmt = (t) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
 

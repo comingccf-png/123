@@ -405,3 +405,8 @@ input, select, textarea { font-size: max(16px, 1em); }
 .stop-btn:disabled { opacity: .55; cursor: default; }
 :root[data-theme="dark"] .stop-btn { background: transparent; color: #ff8a57; border-color: #ff8a57; }
 :root[data-theme="dark"] .stop-btn:hover { background: #ff8a57; color: #151412; }
+
+/* Progress block: percent, status and the stop button stacked on one left edge (centred on phones). */
+.pmeta { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
+.pmeta .stop-btn { margin-top: 12px; }
+@media (max-width: 720px) { .pmeta { align-items: center; text-align: center; } .pline { justify-content: center; } }

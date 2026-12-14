@@ -98,6 +98,11 @@
     <strong data-i18n="drop.t">Перетащи видео сюда</strong>
     <span data-i18n="drop.s">MP4, MOV или WebM, лучше до 30 минут</span>
   </label>
+  <form class="url-row" id="urlForm" autocomplete="off">
+    <input type="url" id="urlIn" data-i18n-ph="url.ph" placeholder="Или вставьте прямую ссылку на файл (.mp4, .webm)" inputmode="url">
+    <button type="submit" class="btn" id="urlGo" data-i18n="url.go">Загрузить</button>
+    <p class="hint" id="urlMsg" hidden></p>
+  </form>
 
   <section class="how" id="how">
     <h2 data-i18n="how.h">Три шага от записи до шортсов</h2>

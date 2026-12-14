@@ -671,3 +671,31 @@ $('themeBtn').onclick = () => {
   }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
   items.forEach((el) => io.observe(el));
 })();
+
+// Load a video by a direct file link (the file must allow browser access, i.e. CORS).
+// Platform pages (YouTube and similar) are not supported.
+(() => {
+  const form = document.getElementById('urlForm'); if (!form) return;
+  const msg = document.getElementById('urlMsg');
+  const say = (text) => { msg.textContent = text; msg.hidden = !text; };
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    let u; try { u = new URL(document.getElementById('urlIn').value.trim()); } catch { say(T('url.bad')); return; }
+    if (u.protocol !== 'https:') { say(T('url.https')); return; }
+    if (!/\.(mp4|webm|mov|m4v)(\?|$)/i.test(u.pathname)) { say(T('url.ext')); return; }
+    const btn = document.getElementById('urlGo'); btn.disabled = true; say(T('url.loading'));
+    try {
+      const r = await fetch(u.href, { mode: 'cors' });
+      if (!r.ok) throw new Error('http ' + r.status);
+      const len = Number(r.headers.get('content-length') || 0);
+      if (len > 1.5 * 1024 ** 3) throw new Error('too big');
+      const blob = await r.blob();
+      if (blob.size > 1.5 * 1024 ** 3) throw new Error('too big');
+      const name = decodeURIComponent(u.pathname.split('/').pop() || 'video.mp4');
+      say('');
+      load(new File([blob], name, { type: blob.type || 'video/mp4' }));
+    } catch (err) {
+      say(String(err.message).includes('too big') ? T('url.big') : T('url.cors'));
+    } finally { btn.disabled = false; }
+  });
+})();

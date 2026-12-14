@@ -299,7 +299,7 @@ body.in-profile .hero, body.in-profile main > :not(#profile) { display: none !im
 @media (prefers-reduced-motion: reduce) { .freebadge::before { animation: none } }
 
 .opt-wide { display: grid; gap: 6px; grid-column: 1 / -1; }
-.opt-wide input { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 10px; padding: 10px 12px; font: 400 14px var(--body); }
+.opt-wide input { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 10px; padding: 10px 12px; font: 400 16px var(--body); }
 .opt-wide input:focus { outline: 2px solid color-mix(in srgb, var(--juice) 60%, transparent); outline-offset: 2px; }
 
 /* iOS: inputs below 16px make Safari zoom in on focus */

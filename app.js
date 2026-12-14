@@ -197,6 +197,14 @@ function load(f) {
 }
 
 video.addEventListener('loadedmetadata', () => {
+  // Heads-up before the user waits: very long videos, and big files on phones.
+  const mobile = /Android|iPhone|iPad/i.test(navigator.userAgent);
+  const bigFile = file && file.size > 700 * 1024 * 1024;
+  const longOnPhone = mobile && video.duration > 15 * 60;
+  if (bigFile || longOnPhone || video.duration > 2 * 3600) {
+    const msg = video.duration > 2 * 3600 ? T('warn.long') : longOnPhone ? T('warn.phone') : T('warn.big');
+    status.textContent = msg;
+  }
   start = 0; end = Math.min(video.duration, 60);
   $('startLbl').textContent = fmt(start); $('endLbl').textContent = fmt(end);
   drawFrame();

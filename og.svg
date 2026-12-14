@@ -28,5 +28,5 @@
     <rect x="616" y="0" width="70" height="30" rx="6" fill="#3b2f2a" opacity=".7"/>
     <rect x="692" y="0" width="60" height="30" rx="6" fill="#8bd62a"/>
   </g>
-  <text x="900" y="595" text-anchor="end" font-family="Manrope, Arial" font-weight="700" font-size="26" fill="#ff8a57">sokaiweb.pages.dev</text>
+  <text x="900" y="595" text-anchor="end" font-family="Manrope, Arial" font-weight="700" font-size="26" fill="#ff8a57">sok-ai-web.pages.dev</text>
 </svg>

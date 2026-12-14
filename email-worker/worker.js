@@ -52,7 +52,7 @@ export default {
         From: { Email: env.FROM_EMAIL, Name: env.FROM_NAME || 'SOK' },
         To:   [{ Email: email }],
         Subject: subject,
-        TextPart: text + '\n\nОткройте сайт SOK, чтобы скачать нарезку:\nhttps://sokaiweb.pages.dev/',
+        TextPart: text + '\n\nОткройте сайт SOK, чтобы скачать нарезку:\nhttps://sok-ai-web.pages.dev/',
       }],
     };
     const r = await fetch('https://api.mailjet.com/v3.1/send', {

@@ -176,6 +176,7 @@ $('setEnd').onclick = () => { end = video.currentTime; if (end <= start) start =
 function update() { $('startLbl').textContent = fmt(start); $('endLbl').textContent = fmt(end); }
 
 $('file').addEventListener('change', (e) => load(e.target.files[0]));
+$('cancelBtn').onclick = () => { window.__cancel = true; $('cancelBtn').disabled = true; };
 const drop = $('drop');
 drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
 drop.addEventListener('dragleave', () => drop.classList.remove('over'));
@@ -196,7 +197,7 @@ async function getFFmpeg() {
   };
   ffmpeg = make();
   // Big wasm files live on a public CDN so this project fits Cloudflare Pages' 25 MB/file limit.
-  const base = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd/';
+  const base = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm/';
   await ffmpeg.load({ coreURL: base + 'ffmpeg-core.js', wasmURL: base + 'ffmpeg-core.wasm' });
   return ffmpeg;
 }
@@ -332,7 +333,7 @@ document.querySelectorAll('.modes button').forEach((b) => b.onclick = () => {
 // Auto mode: one click -> ready Shorts or one clean video.
 $('findMoments').onclick = async () => { askNotif();
   if (!file) return;
-  const btn = $('findMoments'); btn.disabled = true; $('export').disabled = true;
+  const btn = $('findMoments'); btn.disabled = true; $('export').disabled = true; window.__cancel = false; $('cancelBtn').hidden = false;
   const ol = $('moments'); ol.innerHTML = ''; $('results').hidden = true;
   $('progress').hidden = false; resetProgress(); status.textContent = ''; usedDevice = null;
   $('progress').scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -342,7 +343,13 @@ $('findMoments').onclick = async () => { askNotif();
     setStep('audio');
     const samples = normalizeMono(await audio(ff, ['-i', input]));
     setStep('asr');
-    allWords = await transcribe(samples, speechLang(), (m) => { if (m === 'webgpu' || m === 'wasm') usedDevice = m; }, (f, fresh, kind) => { if (kind !== 'download') setFrac(f); }, $('speed').value);
+    const cacheKey = [file.name, file.size, file.lastModified, $('speed').value, speechLang() || 'auto'].join('|');
+    if (window.__asrKey === cacheKey && window.__asrWords) {
+      allWords = window.__asrWords; setFrac(0.4); // same file and settings: reuse the transcript
+    } else {
+      allWords = await transcribe(samples, speechLang(), (m) => { if (m === 'webgpu' || m === 'wasm') usedDevice = m; }, (f, fresh, kind) => { if (kind !== 'download') setFrac(f); }, $('speed').value);
+      window.__asrKey = cacheKey; window.__asrWords = allWords;
+    }
     setStep('pick');
     let items;
     if (mode === 'shorts') {
@@ -361,6 +368,7 @@ $('findMoments').onclick = async () => { askNotif();
     $('resTitle').textContent = T(vert ? 'res.shorts' : 'res.video');
     $('moments').classList.toggle('wide', !vert);
     for (let i = 0; i < items.length; i++) {
+      if (window.__cancel) { $('pstep').textContent = 'Остановлено. Готовые шортсы сохранены ниже.'; break; }
       buildSlice = [i / items.length, (i + 1) / items.length];
       setFrac(0);
       const data = await renderShort(ff, input, items[i], (f) => setFrac(f), vert);
@@ -376,7 +384,7 @@ $('findMoments').onclick = async () => { askNotif();
   } catch (e) {
     console.error(e);
     $('pstep').textContent = T('err.fail') + ' ' + e.message;
-  } finally { btn.disabled = false; $('export').disabled = false; phase = null; if (!finishing) clearInterval(timer); }
+  } finally { btn.disabled = false; $('export').disabled = false; $('cancelBtn').hidden = true; phase = null; if (!finishing) clearInterval(timer); }
 };
 
 // Output size from the quality choice: 720p renders about twice as fast as 1080p.
@@ -476,8 +484,9 @@ function addResult(i, plan, data, vert = true) {
 }
 
 // Ready-to-paste post: the hook as a title, a short teaser, hashtags from the most frequent long words.
+const STOP = new Set(('которого которые который которая которое которых совсем этого этому этими потому поэтому просто очень вообще именно сейчас тогда здесь там тоже будет было были есть может можно нужно ещё даже потом также всегда никогда иногда когда чтобы чтоб кстати короче конечно теперь сегодня вопрос ответ думаю знаешь понимаешь говорю говорит говорят their there which about would could should these those where being after before while still really actually think going thing things people'.split(' ')));
 function postText(plan) {
-  const words = plan.text.toLowerCase().match(/[\p{L}]{6,}/gu) || [];
+  const words = (plan.text.toLowerCase().match(/[\p{L}]{6,}/gu) || []).filter((w) => !STOP.has(w));
   const freq = {};
   for (const w of words) freq[w] = (freq[w] || 0) + 1;
   const tags = Object.entries(freq).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([w]) => '#' + w);

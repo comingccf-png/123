@@ -6,4 +6,4 @@ package-lock.json
 
 firebase-config.json
 vendor/core/
-vendor/ort/
+vendor/ort/*.wasm

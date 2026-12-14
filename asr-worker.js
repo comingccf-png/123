@@ -1,8 +1,7 @@
 // Speech recognition in a background thread, so the page (counter, dots) never freezes.
 import { pipeline, env } from './vendor/transformers/transformers.web.min.js';
 
-// ORT wasm files from the same CDN — too big for Cloudflare Pages.
-env.backends.onnx.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/';
+// No wasmPaths override: transformers.js then loads the ORT .wasm from jsDelivr at the exact version its bundled loader expects.
 // One thread: the multi-threaded runtime hangs while loading in Chromium workers (tested 2026-12-13).
 env.backends.onnx.wasm.numThreads = 1;
 const pipes = {}; // one loaded pipeline per model + device

@@ -59,3 +59,24 @@ export async function listMeta() {
   return snap.docs.map((d) => d.data());
 }
 export function isReady() { return !!app; }
+
+// ---- Anonymous site statistics (daily counters in Firestore, no names, no IP, no video) ----
+// Documents: stats/d-YYYY-MM-DD with numeric fields. Anyone may increment today's counters;
+// only the owner's account can read them (see firestore rules in firebase-setup.md).
+const OWNER_EMAIL = 'comingccff@gmail.com';
+export async function stat(field, n = 1) {
+  if (!await init() || !db || !_api.fs) return;
+  const fs = _api.fs;
+  const day = new Date().toISOString().slice(0, 10);
+  try {
+    await fs.setDoc(fs.doc(db, 'stats', 'd-' + day), { [field]: fs.increment(n), updated: fs.serverTimestamp() }, { merge: true });
+  } catch {}
+}
+export async function readStats() {
+  if (!await init() || !db) throw new Error('Firebase не настроен');
+  const { getDocs, collection } = _api.fs;
+  const snap = await getDocs(collection(db, 'stats'));
+  return snap.docs.map((d) => ({ day: d.id.replace(/^d-/, ''), ...d.data() }))
+    .sort((a, b) => (a.day < b.day ? 1 : -1));
+}
+export { OWNER_EMAIL };

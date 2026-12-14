@@ -163,8 +163,15 @@ async function sendEmailDone(count) {
   } catch {}
 }
 
+// Anonymous stats: one counter per event per day (see firebase-auth.js). Never blocks the page.
+let stage = 'landing'; // where the visitor is now: landing -> uploaded -> working -> done
+const stat = (field, n = 1) => { import('./firebase-auth.js').then((m) => m.stat(field, n)).catch(() => {}); };
+if (!sessionStorage.getItem('sokVisit')) { sessionStorage.setItem('sokVisit', '1'); stat('visits'); }
+// If the page closes before a result, count where the visitor left.
+window.addEventListener('pagehide', () => { if (stage !== 'done') stat('left_' + stage); });
 function notifyDone(count) {
   sendEmailDone(count);
+  stage = 'done'; stat('done'); stat('shorts', count); stat(usedDevice === 'webgpu' ? 'engine_gpu' : 'engine_cpu');
   const text = count > 1 ? `SOK · ${count} ${T('short').toLowerCase()}, ${T('n.done')}` : `SOK · ${T('n.ready')}`;
   if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
     try { new Notification(text, { body: T('n.body'), icon: './icon.svg', tag: 'sok-done' }); } catch {}
@@ -175,6 +182,7 @@ function notifyDone(count) {
 const vertical = () => document.querySelector('input[name=fmt]:checked').value === 'vertical';
 
 function load(f) {
+  stage = 'uploaded'; stat('uploads');
   if (!f || !f.type.startsWith('video/')) return;
   file = f;
   video.src = URL.createObjectURL(f);
@@ -371,7 +379,7 @@ document.querySelectorAll('.modes button').forEach((b) => b.onclick = () => {
 });
 
 // Auto mode: one click -> ready Shorts or one clean video.
-$('findMoments').onclick = async () => { askNotif();
+$('findMoments').onclick = async () => { askNotif(); stage = 'working'; stat('runs');
   if (!file) return;
   const btn = $('findMoments'); btn.disabled = true; $('export').disabled = true; window.__cancel = false; $('cancelBtn').hidden = false;
   const ol = $('moments'); ol.innerHTML = ''; $('results').hidden = true;

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOK — статистика</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<style>
+  .stats { max-width: 920px; margin: 40px auto; padding: 0 20px; }
+  .stats table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .stats th, .stats td { text-align: right; padding: 10px 8px; border-bottom: 1px solid var(--line); }
+  .stats th:first-child, .stats td:first-child { text-align: left; }
+  .stats th { color: var(--ink-3); font-weight: 600; font-size: 12px; text-transform: none; }
+  .tot { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 16px 0 28px; }
+  .tot div { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+  .tot b { display: block; font: 600 26px var(--display); }
+  .tot span { color: var(--ink-3); font-size: 13px; }
+  .stats-msg { color: var(--ink-2); }
+</style>
+</head>
+<body>
+<main class="stats">
+  <h1 style="font:600 26px var(--display);margin:0">Статистика SOK</h1>
+  <p class="stats-msg" id="msg">Загрузка…</p>
+  <div id="login" hidden><button class="cta" id="loginBtn">Войти владельцем (Google)</button></div>
+  <div id="data" hidden>
+    <div class="tot" id="tot"></div>
+    <table>
+      <thead><tr><th>День</th><th>Визиты</th><th>Загрузки</th><th>Запуски</th><th>Готово</th><th>Шортсов</th><th>GPU</th><th>CPU</th><th>Ушли</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="stats-msg">«Ушли» — сколько людей закрыли страницу на шаге: landing — не загрузили видео, uploaded — загрузили, но не запустили, working — запустили и не дождались результата.</p>
+  </div>
+</main>
+<script type="module">
+  import { readStats, signIn, onUser, OWNER_EMAIL } from './firebase-auth.js';
+  const $ = (id) => document.getElementById(id);
+  const sum = (rows, k) => rows.reduce((n, r) => n + (Number(r[k]) || 0), 0);
+  function render(rows) {
+    const t = [['Визиты', 'visits'], ['Загрузки', 'uploads'], ['Запуски', 'runs'], ['Готово', 'done'], ['Шортсов', 'shorts']];
+    $('tot').innerHTML = t.map(([l, k]) => `<div><b>${sum(rows, k)}</b><span>${l}</span></div>`).join('');
+    $('rows').innerHTML = rows.map((r) => {
+      const left = (Number(r.left_landing)||0) + (Number(r.left_uploaded)||0) + (Number(r.left_working)||0);
+      return `<tr><td>${r.day}</td><td>${r.visits||0}</td><td>${r.uploads||0}</td><td>${r.runs||0}</td><td>${r.done||0}</td><td>${r.shorts||0}</td><td>${r.engine_gpu||0}</td><td>${r.engine_cpu||0}</td><td>${left} (${r.left_landing||0}/${r.left_uploaded||0}/${r.left_working||0})</td></tr>`;
+    }).join('') || '<tr><td colspan="9">Пока нет данных</td></tr>';
+  }
+  async function load() {
+    try { render(await readStats()); $('msg').textContent = 'Последние дни сверху.'; $('data').hidden = false; $('login').hidden = true; }
+    catch (e) { $('msg').textContent = 'Нет доступа. Войдите аккаунтом владельца (' + OWNER_EMAIL + ').'; $('login').hidden = false; }
+  }
+  $('loginBtn').onclick = () => signIn().catch((e) => { $('msg').textContent = 'Вход не выполнен: ' + (e.message || e.code); });
+  onUser((user) => { if (user) load(); else { $('login').hidden = false; $('msg').textContent = 'Войдите аккаунтом владельца.'; } });
+</script>
+</body>
+</html>

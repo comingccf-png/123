@@ -23,6 +23,11 @@ service cloud.firestore {
     match /users/{uid}/cuts/{doc=**} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
+    match /stats/{day} {
+      allow read: if request.auth != null && request.auth.token.email == 'comingccff@gmail.com';
+      allow create, update: if day.matches('d-[0-9-]+')
+        && request.resource.data.keys().hasOnly(['visits','uploads','runs','done','shorts','engine_gpu','engine_cpu','left_landing','left_uploaded','left_working','updated']);
+    }
   }
 }
 ```

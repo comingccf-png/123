@@ -4,6 +4,5 @@ test-*
 package-lock.json
 .claude/
 
-firebase-config.json
 vendor/core/
 vendor/ort/*.wasm

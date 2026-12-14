@@ -114,3 +114,4 @@
 - Telegram: воркер `telegram-stats/` шлёт сводку в 21:00 по Москве. Нужны токен бота, chat id и деплой воркера (инструкция `telegram-stats/README.md`). Пока адрес воркера пустой, сайт в Telegram ничего не шлёт.
 - Cloudflare Web Analytics не подключён: нужен твой вход в Cloudflare.
 - Правила Firestore с блоком stats опубликованы (проверено после перезагрузки).
+- Telegram-воркер sok-stats подключён к сайту (https://sok-stats.comingccf.workers.dev). Тест: сводка дошла, /event принимает счётчики.

@@ -65,7 +65,7 @@ export function isReady() { return !!app; }
 // only the owner's account can read them (see firestore rules in firebase-setup.md).
 const OWNER_EMAIL = 'comingccff@gmail.com';
 // Telegram digest worker (telegram-stats/). Empty until it is deployed; then paste its URL here.
-const STATS_WORKER = '';
+const STATS_WORKER = 'https://sok-stats.comingccf.workers.dev';
 export async function stat(field, n = 1) {
   if (STATS_WORKER) { try { fetch(STATS_WORKER + '/event', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ [field]: n }), keepalive: true }).catch(() => {}); } catch {} }
   if (!await init() || !db || !_api.fs) return;

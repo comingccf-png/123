@@ -641,3 +641,17 @@ $('themeBtn').onclick = () => {
   document.documentElement.dataset.theme = next;
   localStorage.setItem('theme', next);
 };
+
+// Scroll reveal for the landing blocks (quiet fade-up, staggered per group).
+(() => {
+  const groups = [['.how li', 0.08], ['.who article', 0.08], ['.faq details', 0.05], ['.facts li', 0.06]];
+  const items = [];
+  for (const [sel, step] of groups) {
+    document.querySelectorAll(sel).forEach((el, i) => { el.classList.add('rv'); el.style.setProperty('--d', (i * step) + 's'); items.push(el); });
+  }
+  if (!('IntersectionObserver' in window)) { items.forEach((el) => el.classList.add('in')); return; }
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+  items.forEach((el) => io.observe(el));
+})();

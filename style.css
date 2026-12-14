@@ -335,3 +335,38 @@ input, select, textarea { font-size: max(16px, 1em); }
 .acc-meta strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .acc-meta span { color: var(--ink-3); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #userChip { cursor: pointer; }
+
+/* ---- motion pass ---- */
+/* Scroll reveal: only when JS runs, so content is never hidden without it. */
+.js .rv { opacity: 0; transform: translateY(18px); transition: opacity .6s var(--ease), transform .6s var(--ease); transition-delay: var(--d, 0s); }
+.js .rv.in { opacity: 1; transform: none; }
+/* Hero: the film still breathes, the playhead travels along the timeline. */
+.filmart .still { animation: drift 14s ease-in-out infinite alternate; background-size: 120% 120%; }
+@keyframes drift { from { background-position: 0% 0%; } to { background-position: 100% 100%; } }
+.filmart .playhead { animation: scrub 9s ease-in-out infinite; }
+@keyframes scrub { 0% { left: 14%; } 50% { left: 78%; } 100% { left: 14%; } }
+/* Timeline segments: the kept ones gently glow in turn. */
+.tl-bar .seg:not(.water) { animation: glow 4.5s ease-in-out infinite; }
+.tl-bar .seg:nth-child(2) { animation-delay: .4s; }
+.tl-bar .seg:nth-child(4) { animation-delay: 1.2s; }
+.tl-bar .seg:nth-child(6) { animation-delay: 2s; }
+.tl-bar .seg:nth-child(8) { animation-delay: 2.8s; }
+@keyframes glow { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.18) saturate(1.1); } }
+/* Hover life: cards lift a little, the CTA gets a soft juice sheen. */
+.how li, .who article, .faq details { transition: transform .25s var(--ease), box-shadow .25s var(--ease), border-color .25s; }
+.how li:hover, .who article:hover { transform: translateY(-3px); box-shadow: 0 14px 28px -18px rgba(29,27,24,.35); border-color: color-mix(in srgb, var(--juice) 35%, var(--line)); }
+.ph:hover { transform: translateY(-4px) !important; }
+.cta { position: relative; overflow: hidden; }
+.cta::after { content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.35), transparent); transform: skewX(-18deg); transition: left .7s var(--ease); }
+.cta:hover::after { left: 120%; }
+/* Drop zone: a gentle pulse while a file is dragged over it. */
+.drop.over { animation: dropPulse 1.2s ease-in-out infinite; }
+@keyframes dropPulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--juice) 30%, transparent); } 50% { box-shadow: 0 0 0 10px transparent; } }
+/* Progress: the juice glass sways. */
+.juice svg { animation: sway 2.4s ease-in-out infinite; }
+@keyframes sway { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-8px); } }
+@media (prefers-reduced-motion: reduce) {
+  .js .rv { opacity: 1; transform: none; transition: none; }
+  .filmart .still, .filmart .playhead, .tl-bar .seg, .drop.over, .juice svg { animation: none !important; }
+  .cta::after { display: none; }
+}

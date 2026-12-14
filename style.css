@@ -387,3 +387,21 @@ input, select, textarea { font-size: max(16px, 1em); }
 .url-row input:focus { outline: 2px solid color-mix(in srgb, var(--juice) 55%, transparent); outline-offset: 2px; }
 .url-row .btn { height: 42px; }
 .url-row .hint { flex-basis: 100%; margin: 0; }
+
+.pick { margin: 8px 0 20px; }
+.pick-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; color: var(--ink-2); font-size: 14px; }
+.pick-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.pick-list li { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+.pick-list input[type=checkbox] { width: 18px; height: 18px; margin-top: 6px; accent-color: var(--juice); }
+.pick-list .meta { font-size: 12px; color: var(--ink-3); margin-bottom: 6px; }
+.pick-list input[type=text] { width: 100%; height: 38px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--paper, transparent); color: var(--ink); padding: 0 10px; font: 500 15px var(--body); }
+.pick-list .snip { font-size: 13px; color: var(--ink-2); margin-top: 6px; line-height: 1.45; }
+
+/* Stop button: clearly visible, not a link. */
+.stop-btn { margin-top: 14px; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 12px; border: 1.5px solid #c23f0a; background: #fff; color: #c23f0a; font: 600 14px var(--body); cursor: pointer; transition: background-color .15s, color .15s, transform .1s; }
+.stop-btn svg { width: 14px; height: 14px; fill: currentColor; }
+.stop-btn:hover { background: #c23f0a; color: #fff; }
+.stop-btn:active { transform: scale(.97); }
+.stop-btn:disabled { opacity: .55; cursor: default; }
+:root[data-theme="dark"] .stop-btn { background: transparent; color: #ff8a57; border-color: #ff8a57; }
+:root[data-theme="dark"] .stop-btn:hover { background: #ff8a57; color: #151412; }

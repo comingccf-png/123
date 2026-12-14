@@ -387,6 +387,57 @@ document.querySelectorAll('.modes button').forEach((b) => b.onclick = () => {
 });
 
 // Auto mode: one click -> ready Shorts or one clean video.
+// Step 2 of shorts: show the found moments with checkboxes and editable titles.
+function showPicks(ff, input, items) {
+  window.__pick = { ff, input, items };
+  finishProgress();
+  $('pstep').textContent = T('pick.ready');
+  $('results').hidden = false; $('moments').innerHTML = '';
+  const list = $('pickList'); list.innerHTML = '';
+  items.forEach((it, i) => {
+    const li = document.createElement('li');
+    li.innerHTML = '<input type="checkbox" checked aria-label="' + T('pick.use') + '"><div><div class="meta"></div><input type="text" maxlength="90"><div class="snip"></div></div>';
+    li.querySelector('.meta').textContent = `${T('short')} ${i + 1} · ${Math.round(it.length)} ${T('sec')}`;
+    li.querySelector('input[type=text]').value = it.hook || '';
+    li.querySelector('.snip').textContent = (it.text || '').slice(0, 220);
+    list.appendChild(li);
+  });
+  $('pickBox').hidden = false;
+  $('resTitle').textContent = T('res.shorts');
+  $('pickBox').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+$('buildPick').onclick = async () => {
+  const P = window.__pick; if (!P) return;
+  const rows = [...document.querySelectorAll('#pickList li')];
+  const chosen = rows.map((li, i) => ({ i, on: li.querySelector('input[type=checkbox]').checked, hook: li.querySelector('input[type=text]').value.trim() }))
+    .filter((r) => r.on);
+  if (!chosen.length) { $('pstep').textContent = T('pick.none'); return; }
+  const btn = $('buildPick'); btn.disabled = true; $('export').disabled = true;
+  window.__cancel = false; $('cancelBtn').hidden = false;
+  $('pickBox').hidden = true; $('moments').innerHTML = ''; $('results').hidden = false;
+  $('progress').hidden = false; resetProgress(); usedDevice = null; phase = 'build';
+  $('moments').classList.toggle('wide', false);
+  try {
+    setStep('build');
+    for (let k = 0; k < chosen.length; k++) {
+      if (window.__cancel) { $('pstep').textContent = T('pick.stopped'); break; }
+      const plan = P.items[chosen[k].i];
+      if (chosen[k].hook) plan.hook = chosen[k].hook.replace(/[{}\\]/g, '');
+      buildSlice = [k / chosen.length, (k + 1) / chosen.length];
+      setFrac(0);
+      const data = await renderShort(P.ff, P.input, plan, (f) => setFrac(f), true);
+      addResult(k, plan, data, true);
+    }
+    buildSlice = [0, 1]; setFrac(1); finishProgress();
+    const took = Math.round((performance.now() - t0) / 1000);
+    $('pstep').textContent = `${T('done.shorts')}: ${chosen.length} · ${Math.floor(took / 60)}:${String(took % 60).padStart(2, '0')} · ${T(usedDevice === 'webgpu' ? 'dev.gpu' : 'dev.cpu')}`;
+    renderProfile(); notifyDone(chosen.length);
+    $('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (e) {
+    console.error(e); $('pstep').textContent = window.__cancel ? T('pick.stopped') : T('err.fail') + ' ' + e.message;
+  } finally { btn.disabled = false; $('export').disabled = false; $('cancelBtn').hidden = true; phase = null; if (!finishing) clearInterval(timer); }
+};
+
 $('findMoments').onclick = async () => { askNotif(); stage = 'working'; stat('runs');
   if (!file) return;
   const btn = $('findMoments'); btn.disabled = true; $('export').disabled = true; window.__cancel = false; $('cancelBtn').hidden = false;
@@ -419,6 +470,7 @@ $('findMoments').onclick = async () => { askNotif(); stage = 'working'; stat('ru
     }
     setFrac(1);
     if (!items.length) { $('pstep').textContent = T('err.nospeech'); return; }
+    if (mode === 'shorts') { showPicks(ff, input, items); return; } // user chooses, then builds
     setStep('build');
     const vert = mode === 'shorts';
     $('resTitle').textContent = T(vert ? 'res.shorts' : 'res.video');
@@ -439,7 +491,7 @@ $('findMoments').onclick = async () => { askNotif(); stage = 'working'; stat('ru
     $('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
   } catch (e) {
     console.error(e);
-    $('pstep').textContent = T('err.fail') + ' ' + e.message;
+    $('pstep').textContent = window.__cancel ? T('pick.stopped') : T('err.fail') + ' ' + e.message;
   } finally { btn.disabled = false; $('export').disabled = false; $('cancelBtn').hidden = true; phase = null; if (!finishing) clearInterval(timer); }
 };
 
@@ -477,6 +529,7 @@ async function renderShort(ff, input, plan, onFrac = () => {}, vert = vertical()
   const g = await gpuMod(); if (await g.gpuAvailable(w, h).catch(()=>false)) {
     try {
       const data = await g.gpuRender({
+        cancelled: () => !!window.__cancel,
         file, plan, vert, outW: w, outH: h,
         subs: $('subs').checked, style: $('subStyle').value, font: $('subFont').value,
         hook: vert && $('hook').checked, frameMode: $('frameMode').value, pan: pan.value / 100,
@@ -486,6 +539,7 @@ async function renderShort(ff, input, plan, onFrac = () => {}, vert = vertical()
       usedDevice = 'webgpu';
       return data;
     } catch (e) {
+      if (window.__cancel) throw e; // stopped by the user: no fallback
       console.warn('gpu render failed, falling back to ffmpeg:', e);
       gpuChecked[`${w}x${h}`] = false;
     }
@@ -519,6 +573,20 @@ async function renderShortFF(ff, input, plan, onFrac = () => {}, vert = vertical
   return data;
 }
 
+// SRT subtitles from word timings: cues of up to 7 words, a new cue after a pause.
+function toSrt(words) {
+  const ts = (x) => { const ms = Math.round(Math.max(0, x) * 1000); const h = Math.floor(ms / 3600000), m = Math.floor(ms / 60000) % 60, sec = Math.floor(ms / 1000) % 60, r = ms % 1000; return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')},${String(r).padStart(3, '0')}`; };
+  const cues = []; let cur = [];
+  const flush = () => { if (cur.length) cues.push(cur); cur = []; };
+  words.forEach((w, k) => {
+    const prev = words[k - 1];
+    if (prev && (w.start - prev.end > 0.8 || cur.length >= 7)) flush();
+    cur.push(w);
+  });
+  flush();
+  return cues.map((c, n) => `${n + 1}\n${ts(c[0].start)} --> ${ts(c[c.length - 1].end)}\n${c.map((w) => w.text).join(' ')}\n`).join('\n');
+}
+
 function addResult(i, plan, data, vert = true) {
   const ol = $('moments');
   const url = URL.createObjectURL(new Blob([data.buffer], { type: 'video/mp4' }));
@@ -529,6 +597,11 @@ function addResult(i, plan, data, vert = true) {
     <div class="two"><a class="btn" href="${url}" download="${vert ? `sok-short-${i + 1}` : 'sok-video'}.mp4">${T('res.dl')}</a><button class="copy">${T('res.copy')}</button></div>`;
   li.querySelector('.hook').textContent = vert ? plan.hook || '' : '';
   li.querySelector('.txt').textContent = plan.text;
+  if (vert && plan.words && plan.words.length) {
+    const srt = URL.createObjectURL(new Blob([toSrt(plan.words)], { type: 'application/x-subrip' }));
+    const a = document.createElement('a'); a.className = 'btn'; a.href = srt; a.download = `sok-short-${i + 1}.srt`; a.textContent = T('srt.dl');
+    li.querySelector('.two').appendChild(a);
+  }
   li.querySelector('.copy').onclick = async (e) => {
     await navigator.clipboard.writeText(postText(plan)).catch(() => {});
     e.target.textContent = T('res.copied'); setTimeout(() => (e.target.textContent = T('res.copy')), 1500);
@@ -699,3 +772,9 @@ $('themeBtn').onclick = () => {
     } finally { btn.disabled = false; }
   });
 })();
+
+// Opened from the hero button in its own tab: go straight to the drop zone.
+if (new URLSearchParams(location.search).get('work') === '1') {
+  const dz = document.getElementById('drop');
+  if (dz) setTimeout(() => dz.scrollIntoView({ behavior: 'smooth', block: 'center' }), 200);
+}

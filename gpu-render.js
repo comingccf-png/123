@@ -271,6 +271,7 @@ export async function gpuRender(opts) {
     const useFadeOut = !isLast;
     let firstFrameChecked = false;
     for await (const wrap of sink.canvases(run.s, run.e)) {
+      if (opts.cancelled && opts.cancelled()) throw new Error('cancelled');
       const srcT = wrap.timestamp;
       const localT = srcT - run.s;              // 0..runDur
       // Skip frames that belong to the last-FADE tail: we re-use the freeze-frame over the next run.

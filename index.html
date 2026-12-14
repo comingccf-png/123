@@ -45,7 +45,7 @@
     <h1><span data-i18n="hero.h1a">Убираем воду.</span> <span class="hl" data-i18n="hero.h1b">Оставляем сок</span></h1>
     <p data-i18n="hero.p">Загрузи стрим, подкаст или урок. SOK вырежет паузы и скучные куски, а лучшее соберёт в вертикальные шортсы с субтитрами и заголовком</p>
     <div class="hero-act">
-      <label class="cta" for="file"><span data-i18n="hero.cta">Выжать видео</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></label>
+      <a class="cta" href="./?work=1" target="_blank" rel="noopener"><span data-i18n="hero.cta">Выжать видео</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       <a class="ghost" href="#how" data-i18n="hero.more">Как это работает</a>
     </div>
     <ul class="facts">
@@ -189,11 +189,15 @@
       <div class="pmeta">
         <div class="pct"><span id="pct">0</span><small>%</small></div>
         <div class="pline" id="pstep"></div>
-        <button id="cancelBtn" class="ghost" hidden style="margin-top:10px">Остановить</button>
+        <button id="cancelBtn" class="stop-btn" hidden data-i18n="stop.btn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg><span>Остановить</span></button>
       </div>
     </div>
     <div id="results" hidden>
       <div class="res-head"><strong id="resTitle"></strong><button id="saveAll" class="cta small" data-i18n="res.all">Скачать все</button></div>
+      <div id="pickBox" class="pick" hidden>
+        <div class="pick-head"><span data-i18n="pick.h">Найденные моменты: отметьте нужные и поправьте заголовок</span><button id="buildPick" class="cta small" data-i18n="pick.go">Собрать выбранные</button></div>
+        <ol id="pickList" class="pick-list"></ol>
+      </div>
       <ol id="moments" class="moments"></ol>
     </div>
 

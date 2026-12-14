@@ -233,5 +233,23 @@
 
 <footer><span class="logo small"><svg class="drop-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c3.6 4.4 6.5 8 6.5 11.6A6.5 6.5 0 0 1 5.5 14.1C5.5 10.5 8.4 6.9 12 2.5Z"/></svg>sok</span><span data-i18n="footer">Работает прямо в браузере: распознавание речи и монтаж идут на твоём устройстве, нарезки хранятся у тебя</span></footer>
 <script type="module" src="app.js"></script>
+
+<!-- Own sign-in screen, shown before Google. Opens from the "Войти" button. -->
+<div id="authSheet" class="auth-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <div class="auth-card">
+    <button class="auth-x" id="authClose" aria-label="Закрыть">×</button>
+    <div class="auth-glass" aria-hidden="true"><i class="auth-juice"></i></div>
+    <h2 id="authTitle" data-i18n="auth.title">Войдите в SOK</h2>
+    <p data-i18n="auth.lead">Нарезки, которые вы сохранили, будут со всеми вашими устройствами. Сами видео остаются в браузере.</p>
+    <ul class="auth-list">
+      <li data-i18n="auth.b1">Список нарезок на любом устройстве</li>
+      <li data-i18n="auth.b2">Видео не загружаются на наш сервер</li>
+      <li data-i18n="auth.b3">Без пароля — вход через Google</li>
+    </ul>
+    <button id="authGo" class="auth-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5c-.3 1.5-1.1 2.7-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.7z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3c-1.1.7-2.5 1.2-4 1.2-3.1 0-5.7-2.1-6.6-4.9H1.4v3.1C3.4 21.4 7.4 24 12 24z"/><path fill="#FBBC05" d="M5.4 14.4c-.2-.7-.4-1.5-.4-2.4s.1-1.7.4-2.4V6.5H1.4C.5 8.2 0 10 0 12s.5 3.8 1.4 5.5l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.7 0 3.3.6 4.5 1.8l3.4-3.4C17.9 1.2 15.2 0 12 0 7.4 0 3.4 2.6 1.4 6.5l4 3.1C6.3 6.9 8.9 4.8 12 4.8z"/></svg><span data-i18n="auth.go">Продолжить с Google</span></button>
+    <button id="authLater" class="auth-later" data-i18n="auth.later">Позже</button>
+    <p id="authErr" class="auth-err" hidden></p>
+  </div>
+</div>
 </body>
 </html>

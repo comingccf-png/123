@@ -179,7 +179,7 @@ const BRAND = {
     'who.3t': 'Преподавателям', 'who.3s': 'Урок без пауз и «э-э-э» смотрят до конца',
     'who.4t': 'Бизнесу', 'who.4s': 'Вебинары и интервью становятся короткими роликами для соцсетей',
     'faq.q5': 'Можно установить как приложение?', 'faq.a5': 'Да. В Chrome или Edge нажми значок установки в адресной строке. После первого запуска SOK открывается быстрее',
-    'opt.email':'Письмо на почту, когда будет готово','opt.hook': 'Заголовок в начале', 'res.copy': 'Текст для поста', 'res.copied': 'Скопировано',
+    'opt.email':'Письмо на почту, когда будет готово','auth.title':'Войдите в SOK','auth.lead':'Сохранённые нарезки будут доступны на всех ваших устройствах. Сами видео остаются в браузере.','auth.b1':'Список нарезок на любом устройстве','auth.b2':'Видео не загружаются на наш сервер','auth.b3':'Без пароля — вход через Google','auth.go':'Продолжить с Google','auth.later':'Позже','opt.hook': 'Заголовок в начале', 'res.copy': 'Текст для поста', 'res.copied': 'Скопировано',
     'footer': 'Работает прямо в браузере: распознавание речи и монтаж идут на твоём устройстве, нарезки хранятся у тебя',
   },
   en: {
@@ -202,7 +202,7 @@ const BRAND = {
     'who.3t': 'Teachers', 'who.3s': 'A lesson without pauses and “um” gets watched to the end',
     'who.4t': 'Business', 'who.4s': 'Webinars and interviews become short clips for social media',
     'faq.q5': 'Can I install it as an app?', 'faq.a5': 'Yes. In Chrome or Edge click the install icon in the address bar. After the first run SOK opens faster',
-    'opt.email':'Email me when it is ready','opt.hook': 'Headline at the start', 'res.copy': 'Post text', 'res.copied': 'Copied',
+    'opt.email':'Email me when it is ready','auth.title':'Sign in to SOK','auth.lead':'Your saved cuts will be available on all your devices. The videos themselves stay in your browser.','auth.b1':'Your cuts list on any device','auth.b2':'Videos never go to our server','auth.b3':'No password — sign in with Google','auth.go':'Continue with Google','auth.later':'Later','opt.hook': 'Headline at the start', 'res.copy': 'Post text', 'res.copied': 'Copied',
     'footer': 'Runs in your browser: speech recognition and editing happen on your device, cuts are stored with you',
   },
   es: {
@@ -225,7 +225,7 @@ const BRAND = {
     'who.3t': 'Profesores', 'who.3s': 'Una clase sin pausas ni «eh» se ve hasta el final',
     'who.4t': 'Empresas', 'who.4s': 'Webinars y entrevistas se convierten en clips cortos para redes',
     'faq.q5': '¿Se puede instalar como app?', 'faq.a5': 'Sí. En Chrome o Edge pulsa el icono de instalar en la barra de direcciones. Después SOK abre más rápido',
-    'opt.email':'Enviar un correo cuando esté listo','opt.hook': 'Titular al inicio', 'res.copy': 'Texto del post', 'res.copied': 'Copiado',
+    'opt.email':'Enviar un correo cuando esté listo','auth.title':'Inicia sesión en SOK','auth.lead':'Tus cortes guardados estarán en todos tus dispositivos. Los videos siguen en tu navegador.','auth.b1':'Tu lista de cortes en cualquier dispositivo','auth.b2':'Los videos nunca llegan a nuestro servidor','auth.b3':'Sin contraseña: inicia sesión con Google','auth.go':'Continuar con Google','auth.later':'Más tarde','opt.hook': 'Titular al inicio', 'res.copy': 'Texto del post', 'res.copied': 'Copiado',
     'footer': 'Funciona en tu navegador: la voz y el montaje se procesan en tu dispositivo y los cortes se guardan contigo',
   },
   pt: {
@@ -248,7 +248,7 @@ const BRAND = {
     'who.3t': 'Professores', 'who.3s': 'Uma aula sem pausas e «é…» é vista até o fim',
     'who.4t': 'Empresas', 'who.4s': 'Webinars e entrevistas viram clipes curtos para redes sociais',
     'faq.q5': 'Dá para instalar como app?', 'faq.a5': 'Sim. No Chrome ou Edge clique no ícone de instalar na barra de endereço. Depois o SOK abre mais rápido',
-    'opt.email':'Me avise por e-mail quando ficar pronto','opt.hook': 'Título no início', 'res.copy': 'Texto do post', 'res.copied': 'Copiado',
+    'opt.email':'Me avise por e-mail quando ficar pronto','auth.title':'Entre no SOK','auth.lead':'Seus cortes salvos ficam disponíveis em todos os seus dispositivos. Os vídeos continuam no seu navegador.','auth.b1':'Sua lista de cortes em qualquer dispositivo','auth.b2':'Os vídeos nunca vão para o nosso servidor','auth.b3':'Sem senha: entre com o Google','auth.go':'Continuar com o Google','auth.later':'Depois','opt.hook': 'Título no início', 'res.copy': 'Texto do post', 'res.copied': 'Copiado',
     'footer': 'Roda no seu navegador: fala e edição são processadas no seu aparelho e os cortes ficam com você',
   },
   de: {
@@ -271,7 +271,7 @@ const BRAND = {
     'who.3t': 'Lehrende', 'who.3s': 'Ein Kurs ohne Pausen und „äh“ wird bis zum Ende geschaut',
     'who.4t': 'Unternehmen', 'who.4s': 'Webinare und Interviews werden zu kurzen Clips für Social Media',
     'faq.q5': 'Als App installieren?', 'faq.a5': 'Ja. In Chrome oder Edge auf das Installationssymbol in der Adressleiste klicken. Danach startet SOK schneller',
-    'opt.email':'E-Mail schicken, wenn fertig','opt.hook': 'Titel am Anfang', 'res.copy': 'Posttext', 'res.copied': 'Kopiert',
+    'opt.email':'E-Mail schicken, wenn fertig','auth.title':'Bei SOK anmelden','auth.lead':'Deine gespeicherten Schnitte sind auf allen Geräten verfügbar. Die Videos bleiben im Browser.','auth.b1':'Deine Schnittliste auf jedem Gerät','auth.b2':'Videos gehen nie auf unseren Server','auth.b3':'Kein Passwort – Anmeldung mit Google','auth.go':'Mit Google fortfahren','auth.later':'Später','opt.hook': 'Titel am Anfang', 'res.copy': 'Posttext', 'res.copied': 'Kopiert',
     'footer': 'Läuft im Browser: Spracherkennung und Schnitt passieren auf deinem Gerät, die Clips bleiben bei dir',
   },
   fr: {
@@ -294,7 +294,7 @@ const BRAND = {
     'who.3t': 'Enseignants', 'who.3s': 'Un cours sans pauses ni « euh » se regarde jusqu’au bout',
     'who.4t': 'Entreprises', 'who.4s': 'Webinaires et interviews deviennent des clips courts pour les réseaux',
     'faq.q5': 'Peut-on l’installer comme une appli ?', 'faq.a5': 'Oui. Dans Chrome ou Edge, clique sur l’icône d’installation dans la barre d’adresse. Ensuite SOK s’ouvre plus vite',
-    'opt.email':'Me notifier par e-mail','opt.hook': 'Titre au début', 'res.copy': 'Texte du post', 'res.copied': 'Copié',
+    'opt.email':'Me notifier par e-mail','auth.title':'Connectez-vous à SOK','auth.lead':'Vos coupes enregistrées seront disponibles sur tous vos appareils. Les vidéos restent dans votre navigateur.','auth.b1':'Votre liste de coupes sur tout appareil','auth.b2':'Les vidéos ne partent jamais sur notre serveur','auth.b3':'Sans mot de passe — connexion avec Google','auth.go':'Continuer avec Google','auth.later':'Plus tard','opt.hook': 'Titre au début', 'res.copy': 'Texte du post', 'res.copied': 'Copié',
     'footer': 'Fonctionne dans ton navigateur : voix et montage sont traités sur ton appareil, les clips restent chez toi',
   },
 };

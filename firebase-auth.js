@@ -36,7 +36,20 @@ export async function init() {
 }
 let _api = null;
 export async function onUser(cb) { if (!await init()) { cb(null); return; } _api.onAuthStateChanged(auth, cb); }
-export async function signIn() { if (!await init()) throw new Error('Не настроен Firebase'); await _api.signInWithPopup(auth, provider); }
+export async function signIn() {
+  if (!await init()) throw new Error('Не настроен Firebase');
+  try {
+    await _api.signInWithPopup(auth, provider);
+  } catch (e) {
+    // Popup blocked (common in in-app browsers and some mobiles): fall back to a full-page sign-in.
+    if (e && (e.code === 'auth/popup-blocked' || e.code === 'auth/cancelled-popup-request' || e.code === 'auth/operation-not-supported-in-this-environment')) {
+      const { signInWithRedirect } = await import(`${SDK}/firebase-auth.js`);
+      await signInWithRedirect(auth, provider);
+      return;
+    }
+    throw e;
+  }
+}
 export async function signOutUser() { if (!auth) return; await _api.signOut(auth); }
 export async function saveMeta(m) {
   if (!auth?.currentUser || !db) return;

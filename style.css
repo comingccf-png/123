@@ -304,3 +304,26 @@ body.in-profile .hero, body.in-profile main > :not(#profile) { display: none !im
 
 /* iOS: inputs below 16px make Safari zoom in on focus */
 input, select, textarea { font-size: max(16px, 1em); }
+
+/* Sign-in sheet: fades in, the card rises, a juice glass fills behind the title. */
+.auth-sheet { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px; background: rgba(13,11,9,.55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: authFade .25s ease-out; }
+.auth-sheet[hidden] { display: none; }
+.auth-card { position: relative; width: min(420px, 100%); background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 20px; padding: 28px 26px 22px; box-shadow: 0 30px 60px -20px rgba(0,0,0,.45); animation: authRise .42s cubic-bezier(.2,.8,.2,1); text-align: center; }
+.auth-x { position: absolute; top: 10px; right: 12px; background: none; border: 0; color: var(--ink-3); font-size: 24px; cursor: pointer; line-height: 1; }
+.auth-glass { width: 64px; height: 84px; margin: 0 auto 14px; border-radius: 6px 6px 18px 18px; border: 2px solid var(--ink-3); position: relative; overflow: hidden; }
+.auth-juice { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: linear-gradient(180deg, #ff8a57, #ff5a1f); animation: authFill 1.1s .25s cubic-bezier(.3,.7,.2,1) forwards; }
+.auth-card h2 { font: 600 22px/1.2 var(--display); margin: 0 0 8px; }
+.auth-card > p { color: var(--ink-2); font-size: 14px; line-height: 1.5; margin: 0 0 14px; }
+.auth-list { list-style: none; margin: 0 0 20px; padding: 0; text-align: left; display: grid; gap: 8px; font-size: 14px; color: var(--ink-2); }
+.auth-list li { padding-left: 22px; position: relative; }
+.auth-list li::before { content: ''; position: absolute; left: 4px; top: .55em; width: 8px; height: 8px; border-radius: 50%; background: var(--juice); }
+.auth-go { width: 100%; height: 48px; border-radius: 12px; border: 1px solid var(--line-2); background: #fff; color: #1f1f1f; font: 600 15px var(--body); display: inline-flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; transition: box-shadow .2s, transform .15s; }
+.auth-go:hover { box-shadow: 0 6px 16px -8px rgba(0,0,0,.35); }
+.auth-go:active { transform: scale(.98); }
+.auth-go svg { width: 20px; height: 20px; }
+.auth-later { margin-top: 10px; background: none; border: 0; color: var(--ink-3); font: 500 14px var(--body); cursor: pointer; padding: 6px; }
+.auth-err { color: #c23f0a; font-size: 13px; margin: 10px 0 0; }
+@keyframes authFade { from { opacity: 0 } to { opacity: 1 } }
+@keyframes authRise { from { opacity: 0; transform: translateY(24px) scale(.98) } to { opacity: 1; transform: none } }
+@keyframes authFill { from { height: 0 } to { height: 78% } }
+@media (prefers-reduced-motion: reduce) { .auth-sheet, .auth-card, .auth-juice { animation: none; } .auth-juice { height: 78%; } }

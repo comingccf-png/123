@@ -81,7 +81,19 @@ import('./firebase-auth.js').then(async (fb) => {
     }
   });
   const btn = document.getElementById('signIn');
-  if (btn) btn.onclick = async () => { try { await fb.signIn(); } catch (e) { alert('Войти не удалось: ' + e.message); } };
+  const sheet = document.getElementById('authSheet');
+  const showErr = (msg) => { const el = document.getElementById('authErr'); el.textContent = msg; el.hidden = !msg; };
+  const closeSheet = () => { sheet.hidden = true; showErr(''); };
+  if (btn) btn.onclick = () => { sheet.hidden = false; document.getElementById('authGo').focus(); };
+  document.getElementById('authClose').onclick = closeSheet;
+  document.getElementById('authLater').onclick = closeSheet;
+  sheet.addEventListener('click', (e) => { if (e.target === sheet) closeSheet(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !sheet.hidden) closeSheet(); });
+  document.getElementById('authGo').onclick = async () => {
+    showErr('');
+    try { await fb.signIn(); closeSheet(); }
+    catch (e) { showErr('Вход не выполнен: ' + (e && (e.message || e.code)) + '. Попробуйте ещё раз или откройте сайт в обычном браузере.'); }
+  };
   const out = document.getElementById('signOut');
   if (out) out.onclick = () => fb.signOutUser();
   window.__fb = fb;

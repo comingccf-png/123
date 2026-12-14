@@ -90,7 +90,7 @@ import('./firebase-auth.js').then(async (fb) => {
     const chip = document.getElementById('userChip');
     const btn  = document.getElementById('signIn');
     if (user) {
-      btn.hidden = true; chip.hidden = false;
+      if (btn) btn.hidden = true; if (chip) chip.hidden = false;
       document.getElementById('userPic').src = user.photoURL || '';
       document.getElementById('userName').textContent = user.displayName || user.email || '';
       document.getElementById('accPic').src = user.photoURL || '';
@@ -99,7 +99,7 @@ import('./firebase-auth.js').then(async (fb) => {
       document.getElementById('accUser').hidden = false; document.getElementById('accGuest').hidden = true;
       renderProfile(); renderCloud();
     } else {
-      btn.hidden = !fb.isReady(); chip.hidden = true;
+      if (btn) btn.hidden = !fb.isReady(); if (chip) chip.hidden = true;
       document.getElementById('accUser').hidden = true; document.getElementById('accGuest').hidden = false;
       document.getElementById('cloudTitle').hidden = true; document.getElementById('cloudNote').hidden = true; document.getElementById('cloudList').hidden = true;
     }
@@ -118,11 +118,9 @@ import('./firebase-auth.js').then(async (fb) => {
     try { await fb.signIn(); closeSheet(); }
     catch (e) { showErr('Вход не выполнен: ' + (e && (e.message || e.code)) + '. Попробуйте ещё раз или откройте сайт в обычном браузере.'); }
   };
-  const out = document.getElementById('signOut');
-  if (out) out.onclick = () => fb.signOutUser();
   document.getElementById('accSignOut').onclick = () => fb.signOutUser();
   document.getElementById('accSignIn').onclick = () => { document.getElementById('authSheet').hidden = false; document.getElementById('authGo').focus(); };
-  document.getElementById('userChip').onclick = () => $('openProfile').click();
+  const chipEl = document.getElementById('userChip'); if (chipEl) chipEl.onclick = () => $('openProfile').click();
   window.__renderCloud = renderCloud;
   window.__fb = fb;
 });
